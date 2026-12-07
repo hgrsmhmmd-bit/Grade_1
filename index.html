@@ -25,6 +25,7 @@ button,input,select,textarea{font-family:inherit;font-size:16px;color:var(--txt)
 .btn.pri{background:#2d250c;border-color:var(--acc);color:#ffe9b0}
 .btn.mute{background:#3a1418;border-color:#ef4444;color:#ffc9c9}
 [hidden]{display:none!important}
+.logo{display:block;flex:none;border-radius:50%;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
 #toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-10px);z-index:30;padding:8px 18px;font-weight:700;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #toast.show{opacity:1;transform:translateX(-50%)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -60,7 +61,7 @@ button,input,select,textarea{font-family:inherit;font-size:16px;color:var(--txt)
       <h1>أناشيد الصف الأول الابتدائي 📖</h1>
       <p>لغة عربية • اختاري نشيد وشغّليه، والأطفال هيقفوا على الرسمة المنقّطة ويمثّلوا الكلام.</p>
     </div>
-    <button class="btn pri" id="bNew">➕ نشيد جديد</button>
+    <div style="display:flex;align-items:center;gap:12px"><button class="btn pri" id="bNew">➕ نشيد جديد</button><img class="logo" src="logo.png" alt="Hager Sameh — Instructional Design" width="56" height="56"></div>
   </div>
   <div class="grid" id="grid"></div>
   <p class="note">الأناشيد الأربعة جاهزين بالصوت والتشكيلات. أي نشيد بتضيفيه بـ«نشيد جديد» بيتحفظ في المتصفح ده بس.</p>
@@ -85,7 +86,7 @@ button,input,select,textarea{font-family:inherit;font-size:16px;color:var(--txt)
 #meter{width:120px;height:30px;background:#0a0b10;border-radius:6px;border:1px solid #000}
 #musTxt{font-size:13.5px;font-weight:700;color:var(--mut);min-width:110px}
 #file{position:absolute;width:1px;height:1px;opacity:0}
-@media(max-width:600px){#lyr{top:118px}#top h2{font-size:17px}#formTxt{width:100%}#musTxt{display:none}}
+@media(max-width:600px){#lyr{top:136px}#top h2{font-size:17px}#formTxt{display:none}#top .logo{width:34px;height:34px}#musTxt{display:none}}
 </style>
 <div id="stage" hidden>
   <header id="top" class="panel">
@@ -94,6 +95,7 @@ button,input,select,textarea{font-family:inherit;font-size:16px;color:var(--txt)
     <h2 id="sTitle"></h2>
     <span id="formTxt"></span>
     <button class="btn pri" id="bGame">🎮 العبوا</button>
+    <img class="logo" src="logo.png" alt="Hager Sameh — Instructional Design" width="40" height="40">
   </header>
   <style>
   #gp{position:fixed;top:84px;left:50%;transform:translateX(-50%);z-index:6;width:min(760px,94vw);padding:12px 16px 14px;text-align:center}
@@ -110,7 +112,7 @@ button,input,select,textarea{font-family:inherit;font-size:16px;color:var(--txt)
   @keyframes nope{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
   #gMsg{min-height:1.5em;font-weight:900;font-size:18px;margin-top:6px}
   .grow{display:flex;justify-content:center;gap:8px;margin-top:8px;flex-wrap:wrap}
-  @media(max-width:600px){#gp{top:118px;padding:8px 10px}#gOpts{gap:6px}.opt{min-height:56px;font-size:17px;padding:4px}.opt .em{font-size:22px}#gp .q{font-size:18px}#gStars{font-size:16px}}
+  @media(max-width:600px){#gp{top:136px;padding:8px 10px}#gOpts{gap:6px}.opt{min-height:56px;font-size:17px;padding:4px}.opt .em{font-size:22px}#gp .q{font-size:18px}#gStars{font-size:16px}}
   </style>
   <div id="gp" class="panel" hidden>
     <div class="meta"><div class="lvl"><button class="btn sel" data-lvl="easy">🙂 بصورة</button><button class="btn" data-lvl="hard">🤓 كلمة بس</button></div><span id="gStars"></span><div class="lvl"><button class="btn" id="gHint">🔊 اسمع السطر</button><button class="btn" id="gExit">✕ خروج</button></div></div>
@@ -414,7 +416,7 @@ function samplePaths(paths, n) {
   return out;
 }
 function shapeBox() {
-  const topY = (G.game ? (innerWidth < 600 ? 420 : 330) : (innerWidth < 600 ? 250 : 215)) / PX;
+  const topY = (G.game ? (innerWidth < 600 ? 440 : 330) : (innerWidth < 600 ? 268 : 215)) / PX;
   const S = Math.max(14, Math.min(W * 0.27, (GROUND - topY - 8) / 2.15));
   return { S, cx: W / 2, cy: GROUND - 7 - S };
 }
