@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مكتبة أناشيد المواد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Noto+Naskh+Arabic:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: مرح، مدرسي، بالعامية المصرية — ساحة لعب مش كتاب
+   IDEA: مسرح المدرسة بالليل: أطفال بيكسل بيرسموا بأجسامهم أشكال كل مادة على إيقاع النشيد
+   PICTURE: الكانفاس كله هو الصورة — الأطفال والتشكيلات في النص، الكلمات فوقهم
+   COLOUR+TYPE: أرضية ليلية #0e1016، لون لكل مادة، خط Cairo
+   LAYOUT: المكتبة لوحة فوق الأرضية والأطفال بيتمشوا تحتها؛ المسرح: شريط فوق، كلمات، تحكم صوت على الأرضية */
+:root{color-scheme:dark;--panel:rgba(15,17,25,.9);--line:#2c3247;--txt:#eef1f8;--mut:#9aa3bd;--acc:#ffd166}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#0e1016;font-family:'Cairo',system-ui,sans-serif;color:var(--txt)}
+#game{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;box-shadow:0 5px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.45);backdrop-filter:blur(6px)}
+button,input,select,textarea{font-family:inherit;font-size:16px;color:var(--txt)}
+.btn{font-weight:700;font-size:14.5px;background:#1a1f2e;border:2px solid #2f3650;border-radius:10px;padding:8px 13px;min-height:44px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#4b5578}.btn:focus-visible,.card:focus-visible,.chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn.on{background:#10301e;border-color:#4ade80;color:#c9ffd9}
+.btn.pri{background:#2d250c;border-color:var(--acc);color:#ffe9b0}
+.btn.mute{background:#3a1418;border-color:#ef4444;color:#ffc9c9}
+[hidden]{display:none!important}
+#toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-10px);z-index:30;padding:8px 18px;font-weight:700;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1;transform:translateX(-50%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<style>
+#lib{position:fixed;top:14px;left:14px;right:14px;bottom:116px;z-index:5;overflow:auto;padding:clamp(16px,3vw,30px);max-width:1240px;margin-inline:auto}
+.lhead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;justify-content:space-between}
+.lhead h1{margin:0;font-size:clamp(30px,4.4vw,48px);line-height:1.1;font-weight:900;text-wrap:balance}
+.lhead p{margin:6px 0 0;color:var(--mut);font-size:16.5px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 16px}
+.chip{font-weight:700;font-size:14.5px;background:#151a27;border:2px solid #2f3650;border-radius:999px;padding:6px 14px;min-height:44px;cursor:pointer}
+.chip.on{border-color:var(--c,#ffd166);background:color-mix(in srgb,var(--c,#ffd166) 18%,#151a27)}
+.grid>div{display:flex}.grid>div>.card{flex:1}
+.grid{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
+.card{position:relative;text-align:start;display:flex;flex-direction:column;gap:6px;background:#141927;border:2px solid #2a3045;border-radius:14px;padding:14px 14px 16px;cursor:pointer;min-height:150px;transition:transform .12s,border-color .12s;font:inherit;color:inherit}
+.card:hover{transform:translateY(-3px);border-color:var(--c)}
+.card .ic{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;font-size:27px;background:color-mix(in srgb,var(--c) 22%,#0e1016);border:2px solid var(--c);box-shadow:0 3px 0 rgba(0,0,0,.5)}
+.card b{font-size:19px;line-height:1.3}
+.card small{color:var(--mut);font-size:14px}
+.card .first{color:#c9d0e4;font-size:14px;line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tag{font-size:13px;font-weight:700;color:#9ff0b8}
+.del{position:absolute;top:8px;left:8px;width:36px;height:36px;border-radius:9px;border:2px solid #5a2a33;background:#2a1418;color:#ffc9c9;cursor:pointer;font-size:15px}
+.note{color:var(--mut);font-size:13.5px;margin:16px 0 0}
+.empty{color:var(--mut);padding:30px 0;text-align:center}
+</style>
+<section id="lib" class="panel" aria-label="المكتبة">
+  <div class="lhead">
+    <div>
+      <h1>أناشيد الصف الأول الابتدائي 📖</h1>
+      <p>لغة عربية • اختاري نشيد وشغّليه، والأطفال هيقفوا على الرسمة المنقّطة ويمثّلوا الكلام.</p>
+    </div>
+    <button class="btn pri" id="bNew">➕ نشيد جديد</button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="note">الأناشيد الأربعة جاهزين بالصوت والتشكيلات. أي نشيد بتضيفيه بـ«نشيد جديد» بيتحفظ في المتصفح ده بس.</p>
+</section>
+
+<style>
+#top{position:fixed;top:12px;left:12px;right:12px;z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 10px}
+#top .sj{font-weight:900;font-size:14px;border-radius:999px;padding:4px 12px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 18%,#111)}
+#top h2{margin:0;font-size:20px;font-weight:900;flex:1;min-width:140px}
+#formTxt{color:var(--acc);font-weight:700;font-size:14px}
+#lyr{position:fixed;top:84px;left:50%;transform:translateX(-50%);z-index:6;width:min(760px,94vw);padding:10px 16px 10px;text-align:center}
+#lyCur{font-family:'Noto Naskh Arabic','Cairo',serif;font-size:clamp(24px,3.6vw,38px);font-weight:700;line-height:1.6;min-height:1.6em;transition:opacity .18s,transform .18s}
+#lyCur.swap{opacity:0;transform:translateY(-6px)}
+#lyCur .w{transition:color .18s,text-shadow .18s;display:inline-block}
+#lyCur .w.sung{color:#ffd166;text-shadow:0 0 14px rgba(255,209,102,.55)}
+#lyCur .w.now{color:#fff;text-shadow:0 0 16px rgba(255,255,255,.7);transform:scale(1.08)}
+#lyNext{font-family:'Noto Naskh Arabic','Cairo',serif;color:var(--mut);font-size:16.5px;min-height:1.5em}
+.lrow{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:6px}
+.lrow .btn{min-height:38px;padding:4px 12px;font-size:13.5px}
+#lyPos{color:var(--mut);font-size:13px;align-self:center;direction:rtl}
+#bar{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:6;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:8px;width:max-content;max-width:96vw}
+#meter{width:120px;height:30px;background:#0a0b10;border-radius:6px;border:1px solid #000}
+#musTxt{font-size:13.5px;font-weight:700;color:var(--mut);min-width:110px}
+#file{position:absolute;width:1px;height:1px;opacity:0}
+@media(max-width:600px){#lyr{top:118px}#top h2{font-size:17px}#formTxt{width:100%}#musTxt{display:none}}
+</style>
+<div id="stage" hidden>
+  <header id="top" class="panel">
+    <button class="btn" id="bBack">→ المكتبة</button>
+    <span class="sj" id="sj"></span>
+    <h2 id="sTitle"></h2>
+    <span id="formTxt"></span>
+    <button class="btn pri" id="bGame">🎮 العبوا</button>
+  </header>
+  <style>
+  #gp{position:fixed;top:84px;left:50%;transform:translateX(-50%);z-index:6;width:min(760px,94vw);padding:12px 16px 14px;text-align:center}
+  #gp .q{font-size:clamp(21px,3vw,28px);font-weight:900;margin:0}
+  #gp .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  #gStars{font-size:22px;letter-spacing:2px;direction:ltr}
+  .lvl{display:flex;gap:6px}.lvl .btn{min-height:36px;padding:2px 10px;font-size:13.5px}.lvl .btn.sel{background:#2d250c;border-color:var(--acc);color:#ffe9b0}
+  #gOpts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+  .opt{font-family:'Noto Naskh Arabic','Cairo',serif;font-weight:700;font-size:clamp(20px,2.6vw,27px);min-height:76px;border-radius:14px;border:3px solid #3b4361;background:#161b2a;color:var(--txt);cursor:pointer;padding:6px 8px;line-height:1.4;transition:transform .1s}
+  .opt:hover{transform:translateY(-2px);border-color:#6b7598}.opt:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+  .opt .em{display:block;font-size:30px;line-height:1.1}
+  .opt.ok{background:#0f3a22;border-color:#4ade80;color:#d6ffe4}
+  .opt.no{background:#3a1418;border-color:#ef4444;animation:nope .35s}
+  @keyframes nope{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  #gMsg{min-height:1.5em;font-weight:900;font-size:18px;margin-top:6px}
+  .grow{display:flex;justify-content:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+  @media(max-width:600px){#gp{top:118px;padding:8px 10px}#gOpts{gap:6px}.opt{min-height:56px;font-size:17px;padding:4px}.opt .em{font-size:22px}#gp .q{font-size:18px}#gStars{font-size:16px}}
+  </style>
+  <div id="gp" class="panel" hidden>
+    <div class="meta"><div class="lvl"><button class="btn sel" data-lvl="easy">🙂 بصورة</button><button class="btn" data-lvl="hard">🤓 كلمة بس</button></div><span id="gStars"></span><div class="lvl"><button class="btn" id="gHint">🔊 اسمع السطر</button><button class="btn" id="gExit">✕ خروج</button></div></div>
+    <p class="q" id="gQ">الطلاب رسموا إيه؟ 🤔</p>
+    <div id="gOpts"></div>
+    <div id="gMsg"></div>
+  </div>
+  <div id="lyr" class="panel">
+    <div id="lyCur"></div>
+    <div id="lyNext"></div>
+    <div class="lrow">
+      <button class="btn" id="bPrev">‹ السطر اللي فات</button>
+      <span id="lyPos"></span>
+      <button class="btn" id="bNext">السطر الجاي ›</button>
+      <button class="btn on" id="bAuto">⏱️ تلقائي مع الإيقاع</button>
+    </div>
+  </div>
+  <div id="bar" class="panel">
+    <label class="btn pri" for="file" id="lFile">📂 ملف النشيد</label>
+    <input type="file" id="file" accept="audio/*">
+    <button class="btn" id="bPlay" hidden>⏸ إيقاف</button>
+    <button class="btn" id="bDemo">🎵 مزيكا تجريبية</button>
+    <button class="btn" id="bRec">🎤 غنّي بصوتك</button>
+    <button class="btn on" id="bMine" hidden>🎧 اسمع صوتي</button>
+    <canvas id="meter" width="120" height="30"></canvas>
+    <span id="musTxt">مفيش مزيكا</span>
+  </div>
+</div>
+
+<style>
+#dlg{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(5,6,10,.6);padding:14px}
+#dlg form{width:min(520px,100%);padding:20px;display:flex;flex-direction:column;gap:12px;max-height:100%;overflow:auto}
+#dlg h3{margin:0;font-size:24px}
+#dlg label{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:14.5px}
+#dlg input,#dlg select,#dlg textarea{background:#0b0d14;border:2px solid #2f3650;border-radius:10px;padding:9px 11px}
+#dlg textarea{min-height:170px;resize:vertical;line-height:1.6}
+#dlg input:focus,#dlg select:focus,#dlg textarea:focus{outline:3px solid var(--acc);outline-offset:1px}
+.drow{display:flex;gap:8px;justify-content:flex-start}
+</style>
+<style>
+#recp{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);z-index:8;width:min(470px,94vw);padding:14px 16px;display:flex;flex-direction:column;gap:9px}
+#recp h3{margin:0;font-size:19px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#recp h3 .btn{min-height:36px;padding:2px 10px}
+#recp p{margin:0;color:var(--mut);font-size:14px;line-height:1.6}
+.rrow{display:flex;flex-wrap:wrap;gap:7px}.rrow .btn{flex:1;min-height:42px;font-size:14px}
+#recStat{font-weight:900;font-size:16px;min-height:1.4em}
+#recStat.live::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:#ef4444;margin-inline-end:7px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+#vfile{position:absolute;width:1px;height:1px;opacity:0}
+#recp.rec p,#recp.rec .rrow label,#recp.rec #bBacking,#recp.rec #bVoiceDel{display:none}
+</style>
+<div id="recp" class="panel" hidden>
+  <h3>🎤 غنّي النشيد بصوتك <button class="btn" id="bRecX">✕</button></h3>
+  <p>دوسي «ابدأ التسجيل» وغنّي مع الكلمات اللي بتتلوّن. التسجيل بيبدأ مع أول النشيد، فصوتك هيمشي مع الكلمات والطلاب بعد كده.</p>
+  <div class="rrow"><button class="btn pri" id="bRecGo">🔴 ابدأ التسجيل</button><label class="btn" for="vfile">📂 ارفعي تسجيل جاهز</label></div>
+  <input type="file" id="vfile" accept="audio/*" capture="user">
+  <div class="rrow"><button class="btn on" id="bBacking">🎵 مع صوت النشيد الأصلي (واطي)</button><button class="btn" id="bVoiceDel" hidden>🗑️ امسحي تسجيلي</button></div>
+  <div id="recStat"></div>
+</div>
+
+<div id="dlg" hidden>
+  <form class="panel" id="fNew">
+    <h3>نشيد جديد ✍️</h3>
+    <label>اسم النشيد <input id="nTitle" required maxlength="60" placeholder="مثلاً: نشيد جدول الضرب"></label>
+    <label>الكلمات (كل سطر في سطر لوحده) <textarea id="nLy" required placeholder="السطر الأول&#10;السطر التاني"></textarea></label>
+    <div class="drow"><button class="btn pri" type="submit">حفظ في المكتبة</button><button class="btn" type="button" id="bCancel">إلغاء</button></div>
+  </form>
+</div>
+<div id="toast" class="panel"></div>
+
+<script>
+{
+'use strict';
+// ============================== DATA ==============================
+const SUBJ = {
+  math: { name: 'رياضيات', ic: '🔢', col: '#ffd166', forms: ['plus', 'times', 'equals', 'tri'], gl: ['1', '2', '3', '+', '=', '×', '÷'] },
+  sci: { name: 'علوم', ic: '🔬', col: '#7bd389', forms: ['atom', 'dna', 'ring'], gl: ['💧', '⚛', '🌱', '☀️'] },
+  ar: { name: 'لغة عربية', ic: '📖', col: '#ff7a9a', forms: ['baa', 'book', 'heart'], gl: ['أ', 'ب', 'ت', 'ج', 'ض'] },
+  en: { name: 'English', ic: '🔤', col: '#78dce8', forms: ['letterA', 'star', 'book'], gl: ['A', 'B', 'C', 'abc'] },
+  soc: { name: 'دراسات', ic: '🗺️', col: '#fc9867', forms: ['nile', 'tri', 'globe'], gl: ['🏛️', '⛵', '🌍', '🌾'] },
+  mus: { name: 'موسيقى', ic: '🎵', col: '#b48cff', forms: ['note', 'eq', 'ring'], gl: ['♪', '♫', '♬'] },
+  other: { name: 'مواد تانية', ic: '⭐', col: '#e8ecf1', forms: ['heart', 'star', 'ring'], gl: ['★', '✦'] }
+};
+const BUILTIN = [
+  { id: 'madrasati', ic: '🏫', col: '#ffd166', sub: 'ar', title: 'أُحِبُّ مَدْرَسَتِي', theme: 'school', audio: 'audio/madrasati.mp3', ly: [
+    { t: 'أَنَا تِلْمِيذٌ فِي مَدْرَسَتِي', at: 0.65, f: 'schoolHouse', pose: 'wave', gl: ['🏫', '🎒'] },
+    { t: 'وَمَعِي قَلَمِي فِي مِقْلَمَتِي', at: 4.35, f: 'pencilCase', pose: 'pencil', gl: ['✏️', '🖍️'] },
+    { t: 'أَكْتُبُ حَرْفًا أَرْسُمُ شَمْسًا', at: 8.05, f: 'letterSun', pose: 'paint', gl: ['أ', '☀️', '✍️'] },
+    { t: 'وَأُرَدِّدُ خَلْفَ مُعَلِّمَتِي', at: 11.15, f: 'teacher', pose: 'repeat', gl: ['👩‍🏫', '🗣️', '📚'] },
+    { t: 'أَنَا تِلْمِيذٌ فِي مَدْرَسَتِي', at: 15.95, f: 'schoolHouse', pose: 'wave', gl: ['🏫', '🎒', '💙'] }] },
+  { id: 'jismi', ic: '🧒', col: '#7bd389', sub: 'sci', title: 'أُحِبُّ جِسْمِي', theme: 'school', audio: 'audio/jismi.mp3', ly: [
+    { t: 'أُبْصِرُ بِالْعَيْنَيْنِ طَيْرًا فِي السَّمَاءِ', at: 0.55, f: 'eyes', pose: 'look', gl: ['👀', '🐦'] },
+    { t: 'أَسْمَعُ بِالْأُذُنَيْنِ صَوْتَ الْأَصْدِقَاءِ', at: 5.45, f: 'ears', pose: 'listen', gl: ['👂', '🎵', '👫'] },
+    { t: 'وَأَسِيرُ بِالْقَدَمَيْنِ وَأَجْرِي فِي الْفِنَاءِ', at: 9.85, f: 'feet', pose: 'run', gl: ['👣', '🏃'] },
+    { t: 'وَفَوْقَ رَأْسِي شَعْرٌ لِرَأْسِي كَالْغِطَاءِ', at: 14.45, f: 'headHair', pose: 'head', gl: ['💇', '🙂'] }] },
+  { id: 'osrati', ic: '🏠', col: '#ff9ab0', sub: 'ar', title: 'أُسْرَتِي', theme: 'home', audio: 'audio/osrati.mp3', ly: [
+    { t: 'أُمِّي أُمِّي نُورُ الْقَلْبِ', at: 0.6, f: 'heartLight', pose: 'hug', gl: ['💛', '☀️', '✨'] },
+    { t: 'وَأَبِي عِنْدِي رَمْزُ الْحُبِّ', at: 4.9, f: 'house', pose: 'up', gl: ['❤️', '🏠'] },
+    { t: 'وَأَخِي الْغَالِي دَوْمًا قُرْبِي', at: 9.25, f: 'siblings', pose: 'hands', gl: ['🤝', '💙'] },
+    { t: 'احْفَظْهُمْ دَوْمًا يَا رَبِّي', at: 13.65, f: 'pray', pose: 'pray', gl: ['🤲', '✨', '⭐'] }] },
+  { id: 'ghaba', ic: '🌳', col: '#78dce8', sub: 'ar', title: 'غَابَةٌ سَعِيدَةٌ', theme: 'forest', audio: 'audio/ghaba.mp3', ly: [
+    { t: 'سَأَرْسُمُ الْأُسُودْ', at: 0.3, f: 'lion', pose: 'roar', gl: ['🦁'] },
+    { t: 'وَالْفِيلَ وَالْقُرُودْ', at: 2.6, f: 'elephant', pose: 'swing', gl: ['🐘', '🐒'] },
+    { t: 'وَأَرْنَبًا وَقِطًّا', at: 4.8, f: 'rabbitCat', pose: 'ears', gl: ['🐰', '🐱'] },
+    { t: 'وَثَعْلَبًا وَبَطًّا', at: 7.15, f: 'foxDuck', pose: 'waddle', gl: ['🦊', '🦆'] },
+    { t: 'وَبُلْبُلًا وَنَسْرًا', at: 9.45, f: 'eagle', pose: 'wings', gl: ['🐦', '🦅'] },
+    { t: 'وَبُومَةً وَصَقْرًا', at: 11.65, f: 'owlFalcon', pose: 'wings', gl: ['🦉', '🦅'] },
+    { t: 'فَلَوْحَتِي الْجَدِيدَةْ', at: 14.1, f: 'easel', pose: 'paint', gl: ['🎨', '🖌️'] },
+    { t: 'عَنْ غَابَةٍ سَعِيدَةْ', at: 16.4, f: 'trees', pose: 'up', gl: ['🌳', '🌲', '☀️'] }] },
+];
+let USER = []; try { USER = JSON.parse(localStorage.getItem('nashid-songs') || '[]'); if (!Array.isArray(USER)) USER = []; } catch (e) { USER = []; }
+const saveUser = () => { try { localStorage.setItem('nashid-songs', JSON.stringify(USER)); } catch (e) { } };
+const allSongs = () => BUILTIN.concat(USER);
+const LT = x => typeof x === 'string' ? x : x.t;
+const LO = x => typeof x === 'string' ? { t: x } : x;
+try { localStorage.removeItem('nashid-draw'); } catch (e) { }
+const THEME = s => s ? (s.theme || 'school') : 'school';
+const songById = id => allSongs().find(s => s.id === id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---------- saved audio files (IndexedDB, this browser only) ----------
+let AUDIO_IDS = new Set();
+function idb() { return new Promise((res, rej) => { try { const r = indexedDB.open('nashid-lib', 1); r.onupgradeneeded = () => r.result.createObjectStore('audio'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); }
+function idbDo(mode, fn) { return idb().then(db => new Promise((res, rej) => { const tx = db.transaction('audio', mode); const st = tx.objectStore('audio'); const rq = fn(st); tx.oncomplete = () => res(rq && rq.result); tx.onerror = () => rej(tx.error); })); }
+const saveAudio = (id, blob) => idbDo('readwrite', st => st.put(blob, id)).then(() => { AUDIO_IDS.add(id); }).catch(() => { });
+const loadAudio = id => idbDo('readonly', st => st.get(id)).catch(() => null);
+const delAudio = id => idbDo('readwrite', st => st.delete(id)).then(() => AUDIO_IDS.delete(id)).catch(() => { });
+idbDo('readonly', st => st.getAllKeys()).then(k => { AUDIO_IDS = new Set(k || []); renderLib(); }).catch(() => { });
+
+// ============================== CORE ==============================
+const GRAV = 0.32, DT = 1 / 60;
+const cv = document.getElementById('game'), ctx = cv.getContext('2d');
+const bg = document.createElement('canvas'), bgx = bg.getContext('2d');
+let W = 0, H = 0, GROUND = 0, DPR = 1, SW = 0, SH = 0, PX = 3, TS = 1;
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.random() * a.length | 0];
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const sgn = v => v < 0 ? -1 : 1;
+const G = { view: 'lib', song: null, chars: [], parts: [], t: 0, frame: 0, dancing: false, danceA: 0, formation: 0, beatInForm: 0, beatPhase: 0, lineIdx: 0, lineBeats: 0, autoLines: true, shake: 0, paths: null };
+const MUS = { freq: null, bandS: [0, 0, 0, 0], bandMax: [0.1, 0.1, 0.1, 0.1], kick: 0, heavy: 0, lastBeat: -9, ivl: 0.5, hist: [], prevE: 0, level: 0, presentT: 0, absentT: 0, virt: 0, bassN: 0, bassMax: 0.05, bassFloor: null, prevBN: 0 };
+
+function toast(msg, dur) {
+  const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), (dur || 2.6) * 1000);
+}
+
+// ============================== CHARACTERS ==============================
+// school uniform: light-blue shirt, navy trousers; variety comes from skin + hair
+const SHIRT = '#9fd4f3', SHIRT_D = '#6fb2dc', NAVY = '#1f2a5c', NAVY_B = '#161e45';
+const DEFS = [
+  ['#e0ac69', 'short', '#2a1a12'], ['#f1c27d', 'long', '#3b2414'], ['#c68642', 'spiky', '#15100c'], ['#ffdbac', 'hijab', '#f4f6fb'],
+  ['#8d5524', 'short', '#15100c'], ['#f1c27d', 'pony', '#5a3520'], ['#e0ac69', 'curly', '#2a1a12'], ['#ffdbac', 'long', '#7a4a22'],
+  ['#c68642', 'hijab', '#cfe6f7'], ['#8d5524', 'spiky', '#2a1a12'], ['#f1c27d', 'short', '#4a2c18'], ['#e0ac69', 'pony', '#15100c'],
+  ['#f1c27d', 'curly', '#3b2414'], ['#c68642', 'long', '#15100c'], ['#ffdbac', 'short', '#8a5a2e'], ['#8d5524', 'hijab', '#f4f6fb'],
+  ['#e0ac69', 'pony', '#3b2414'], ['#c68642', 'short', '#2a1a12'], ['#ffdbac', 'hijab', '#cfe6f7'], ['#f1c27d', 'spiky', '#5a3520'],
+  ['#8d5524', 'long', '#2a1a12'], ['#e0ac69', 'curly', '#15100c'], ['#f1c27d', 'hijab', '#f4f6fb'], ['#c68642', 'short', '#3b2414']
+];
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16); const r = clamp(Math.round((n >> 16) * f), 0, 255), g = clamp(Math.round(((n >> 8) & 255) * f), 0, 255), b = clamp(Math.round((n & 255) * f), 0, 255);
+  return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
+}
+function makeChar(i, x, y) {
+  const [skin, hair, hairCol] = DEFS[i], col = SHIRT;
+  return { i, x, y, w: 8, h: 12, vx: 0, vy: 0, rot: 0, onGround: false, mode: 'walk', facing: Math.random() < 0.5 ? 1 : -1, phase: Math.random() * 6,
+    col, dark: SHIRT_D, skin, skinD: shade(skin, 0.82), hair, hairCol, hairD: shade(hairCol, 0.75), bow: pick(['#ff6fb5', '#ffd166', '#e74c3c', '#ffffff']), dAmp: rand(0.85, 1.15), aiT: rand(0, 2), targetX: x, sq: 0, bubble: null, dy: 0, dvy: 0, hopQ: 0 };
+}
+function initChars() { G.chars = DEFS.map((d, i) => makeChar(i, 10 + (i + 0.5) * ((W - 20) / DEFS.length), GROUND - 12 - rand(0, 40))); }
+function say(c, text, t) { if (G.dancing) return; if (c) c.bubble = { text, t: t || 2.6, max: t || 2.6 }; }
+
+function updChar(c) {
+  c.sq *= 0.85;
+  if (c.bubble) { c.bubble.t -= DT; if (c.bubble.t <= 0) c.bubble = null; }
+  if (c.mode === 'dance') return;
+  c.vy = Math.min(c.vy + GRAV, 14); c.x += c.vx; c.y += c.vy;
+  if (c.x < 0) { c.x = 0; c.vx = 0; } if (c.x + c.w > W) { c.x = W - c.w; c.vx = 0; }
+  if (c.y + c.h >= GROUND) { if (!c.onGround && c.vy > 3) { c.sq = 0.45; puff(c.x + 4, GROUND, 4, { cols: ['#8f8577', '#6e655a'], sp: 1.2, up: 0.4, g: 0.05, life: 0.5 }); } c.y = GROUND - c.h; c.vy = 0; c.onGround = true; c.rot = 0; }
+  else c.onGround = false;
+  if (!c.onGround) { c.rot *= 0.92; return; }
+  c.aiT -= DT;
+  if (c.aiT <= 0) { c.targetX = Math.random() < 0.35 ? c.x + 4 : rand(10, W - 10); c.aiT = rand(2, 6); }
+  const dx = c.targetX - (c.x + c.w / 2);
+  if (Math.abs(dx) < 1.5) c.vx = 0; else { c.vx = sgn(dx) * 0.45; c.facing = sgn(dx); }
+  if (c.vx) c.phase += Math.abs(c.vx) * 0.55;
+}
+
+// ============================== SHAPES (formations) ==============================
+function ell(cx, cy, rx, ry, n, tilt, ph) {
+  const out = []; const ct = Math.cos(tilt || 0), st = Math.sin(tilt || 0);
+  for (let i = 0; i <= n; i++) { const a = (ph || 0) + i / n * Math.PI * 2, x = Math.cos(a) * rx, y = Math.sin(a) * ry; out.push([cx + x * ct - y * st, cy + x * st + y * ct]); }
+  return out;
+}
+const rotP = (paths, a) => paths.map(p => p.map(([x, y]) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]));
+function heartPath(n) { const o = []; for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2; o.push([16 * Math.pow(Math.sin(a), 3) / 17, -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 15]); } return o; }
+function starPath(a0) { const o = []; for (let i = 0; i <= 10; i++) { const a = a0 + i / 10 * Math.PI * 2 - Math.PI / 2, r = i % 2 ? 0.42 : 1; o.push([Math.cos(a) * r, Math.sin(a) * r]); } return o; }
+const SHAPES = {
+  plus: { name: 'علامة زائد ➕', f: () => [[[0, -1], [0, 1]], [[-1, 0], [1, 0]]] },
+  times: { name: 'علامة ضرب ✖️', f: t => rotP([[[0, -1], [0, 1]], [[-1, 0], [1, 0]]], Math.PI / 4 + Math.sin(t * 0.8) * 0.4) },
+  equals: { name: 'يساوي 🟰', f: () => [[[-1, -0.35], [1, -0.35]], [[-1, 0.35], [1, 0.35]]] },
+  tri: { name: 'الهرم 🔺', f: () => [[[0, -1], [1, 1], [-1, 1], [0, -1]]] },
+  letterA: { name: 'حرف A 🔤', f: () => [[[-0.8, 1], [0, -1], [0.8, 1]], [[-0.4, 0.2], [0.4, 0.2]]] },
+  baa: { name: 'حرف الباء «ب»', f: () => [[[1, -0.5], [0.95, 0.2], [0.6, 0.5], [0, 0.6], [-0.6, 0.5], [-0.95, 0.2], [-1, -0.5]], [[0, 1.05]]] },
+  book: { name: 'الكتاب المفتوح 📖', f: () => [[[-1, -0.6], [-0.5, -0.78], [0, -0.55], [0.5, -0.78], [1, -0.6], [1, 0.6], [0.5, 0.42], [0, 0.65], [-0.5, 0.42], [-1, 0.6], [-1, -0.6]], [[0, -0.55], [0, 0.65]]] },
+  atom: { name: 'الذرّة ⚛️', f: t => { const p = [[[0, 0]], [[0.12, 0.08]]]; for (let e = 0; e < 3; e++) p.push(ell(0, 0, 1, 0.36, 28, e * Math.PI / 3, t * 1.4 + e)); return p; } },
+  dna: { name: 'شريط الـ DNA 🧬', f: t => { const a = [], b = []; for (let i = 0; i <= 24; i++) { const x = -1 + i / 12, y = 0.55 * Math.sin(x * Math.PI * 1.4 + t * 2.5); a.push([x, y]); b.push([x, -y]); } return [a, b]; } },
+  ring: { name: 'الدايرة الدوّارة ⭕', f: t => [ell(0, 0, 1, 0.75, 40, 0, t * 0.9)] },
+  heart: { name: 'القلب ❤️', f: () => [heartPath(48)] },
+  star: { name: 'النجمة ⭐', f: t => [starPath(Math.sin(t * 0.6) * 0.3)] },
+  nile: { name: 'النيل والهرم 🌊', f: t => { const w = []; for (let i = 0; i <= 20; i++) { const x = -1 + i / 10; w.push([x, 0.88 + 0.1 * Math.sin(x * 5 + t * 3)]); } return [w, [[0, -0.9], [0.6, 0.55], [-0.6, 0.55], [0, -0.9]]]; } },
+  globe: { name: 'الكرة الأرضية 🌍', f: t => [ell(0, 0, 0.8, 1, 36, 0, 0), [[-0.8, 0], [0.8, 0]], ell(0, 0, 0.8 * Math.abs(Math.cos(t * 0.8)) + 0.05, 1, 18, 0, 0)] },
+  note: { name: 'النوتة الموسيقية ♪', f: () => [ell(-0.35, 0.62, 0.34, 0.27, 16, -0.3, 0), [[-0.03, 0.55], [-0.03, -1], [0.6, -0.6]]] },
+  eq: { name: 'الإيكوالايزر الحي 📊', f: () => { const p = []; for (let i = 0; i < 4; i++) { const x = -0.9 + i * 0.6, h = 0.15 + MUS.bandS[i] * 1.85; p.push([[x, 1], [x, 1 - h]]); } return p; } }
+};
+// the letter أ traced from a real font outline (alif + hamza on top), so the hamza is written correctly
+const ALIF = [[-0.717, -0.503], [-0.383, -0.503], [-0.383, 0.95], [-0.717, 0.95], [-0.717, -0.503]];
+const HAMZA = [[-0.727, -0.645], [-0.708, -0.65], [-0.654, -0.662], [-0.695, -0.678], [-0.719, -0.704], [-0.73, -0.737], [-0.734, -0.773], [-0.72, -0.858], [-0.682, -0.913], [-0.617, -0.941], [-0.515, -0.95], [-0.454, -0.945], [-0.395, -0.929], [-0.395, -0.9], [-0.395, -0.813], [-0.458, -0.827], [-0.515, -0.831], [-0.548, -0.829], [-0.571, -0.823], [-0.592, -0.802], [-0.599, -0.765], [-0.584, -0.725], [-0.54, -0.702], [-0.516, -0.698], [-0.489, -0.701], [-0.464, -0.705], [-0.387, -0.719], [-0.387, -0.689], [-0.387, -0.599], [-0.472, -0.581], [-0.727, -0.527], [-0.727, -0.557], [-0.727, -0.645], [-0.727, -0.645]];
+// lyric shapes: k = where the kids stand, d = extra drawing so the picture reads clearly
+const tri = (ax, ay, bx, by, cx, cy) => [[ax, ay], [bx, by], [cx, cy], [ax, ay]];
+function zig(cx, cy, r1, r2, n, ph) { const o = []; for (let i = 0; i <= n * 2; i++) { const a = ph + i / (n * 2) * Math.PI * 2, r = i % 2 ? r2 : r1; o.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } return o; }
+Object.assign(SHAPES, {
+  lion: { name: 'الأسد 🦁', f: t => ({ k: [ell(0, 0.05, 0.92, 0.92, 32, 0, t * 0.6), ell(0, 0.08, 0.48, 0.48, 20, 0, 0)],
+    d: [zig(0, 0.05, 0.92, 1.1, 14, t * 0.6), ell(-0.18, -0.05, 0.06, 0.06, 6), ell(0.18, -0.05, 0.06, 0.06, 6), tri(-0.08, 0.12, 0.08, 0.12, 0, 0.22), [[0, 0.22], [-0.12, 0.34]], [[0, 0.22], [0.12, 0.34]], ell(-0.42, -0.38, 0.1, 0.1, 8), ell(0.42, -0.38, 0.1, 0.1, 8)] }) },
+  elephant: { name: 'الفيل والقرد 🐘🐒', f: t => { const sw = Math.sin(t * 3) * 0.12;
+    return { k: [ell(-0.42, 0.35, 0.5, 0.36, 26), ell(0.12, -0.08, 0.28, 0.28, 16), [[0.36, 0.02], [0.46, 0.35 + sw], [0.5, 0.62], [0.62 + sw, 0.68]], ell(0.78, -0.55, 0.18, 0.18, 12)],
+      d: [ell(-0.08, -0.05, 0.2, 0.3, 14), [[-0.75, 0.68], [-0.75, 1]], [[-0.55, 0.7], [-0.55, 1]], [[-0.25, 0.7], [-0.25, 1]], [[-0.05, 0.65], [-0.05, 1]], [[-0.92, 0.3], [-1, 0.5]], ell(0.6, -0.55, 0.07, 0.07, 6), ell(0.96, -0.55, 0.07, 0.07, 6), [[0.78, -0.37], [0.8, 0.1], [0.95, 0.35 + sw], [0.85, 0.5]], ell(0.2, -0.14, 0.03, 0.03, 4)] }; } },
+  rabbitCat: { name: 'الأرنب والقطة 🐰🐱', f: t => { const wg = Math.sin(t * 4) * 0.06;
+    return { k: [ell(-0.5, 0.45, 0.32, 0.3, 18), ell(-0.64 - wg, -0.2, 0.08, 0.36, 10), ell(-0.36 + wg, -0.2, 0.08, 0.36, 10), ell(0.5, 0.45, 0.34, 0.3, 18), tri(0.22, 0.25, 0.26, -0.15, 0.42, 0.18), tri(0.78, 0.25, 0.74, -0.15, 0.58, 0.18)],
+      d: [ell(-0.6, 0.4, 0.04, 0.04, 4), ell(-0.4, 0.4, 0.04, 0.04, 4), ell(0.4, 0.4, 0.04, 0.04, 4), ell(0.6, 0.4, 0.04, 0.04, 4), [[0.2, 0.52], [-0.02 + 0.2 + 0.0, 0.5]], [[0.3, 0.55], [0.08, 0.6]], [[0.7, 0.55], [0.92, 0.6]], [[0.8, 0.52], [1, 0.5]], [[-0.55, 0.6], [-0.45, 0.6]]] }; } },
+  foxDuck: { name: 'الثعلب والبطة 🦊🦆', f: t => { const bob = Math.sin(t * 5) * 0.05;
+    return { k: [tri(-0.95, 0.0, -0.05, 0.0, -0.5, 0.7), tri(-0.95, 0.0, -0.85, -0.5, -0.68, 0.0), tri(-0.05, 0.0, -0.15, -0.5, -0.32, 0.0), ell(0.45, 0.5 + bob, 0.4, 0.24, 18), ell(0.78, 0.02 + bob, 0.17, 0.17, 12)],
+      d: [ell(-0.66, 0.15, 0.04, 0.04, 4), ell(-0.34, 0.15, 0.04, 0.04, 4), ell(-0.5, 0.66, 0.05, 0.05, 4), tri(0.93, 0.0 + bob, 1.08, 0.05 + bob, 0.93, 0.1 + bob), ell(0.82, -0.02 + bob, 0.03, 0.03, 4), [[0.25, 0.45 + bob], [0.5, 0.38 + bob], [0.6, 0.5 + bob]], [[-1, 0.9], [-0.9, 0.7], [-0.6, 0.9]]] }; } },
+  eagle: { name: 'البلبل والنسر 🐦🦅', f: t => { const f = Math.sin(t * 4) * 0.35;
+    return { k: [[[-0.45, -0.75 - f], [-0.1, -0.25], [0.3, -0.05], [0.7, -0.25], [1.05, -0.75 - f]], ell(0.3, 0.3, 0.14, 0.38, 14), ell(-0.68, 0.62, 0.26, 0.2, 14), [[-0.9, 0.35 - f * 0.5], [-0.7, 0.55], [-0.45, 0.35 - f * 0.5]]],
+      d: [ell(0.3, -0.2, 0.11, 0.11, 8), tri(0.4, -0.22, 0.52, -0.16, 0.4, -0.12), [[0.2, 0.66], [0.3, 0.9], [0.4, 0.66]], ell(-0.48, 0.42, 0.11, 0.11, 8), tri(-0.38, 0.4, -0.26, 0.44, -0.38, 0.48), [[-0.92, 0.66], [-1.08, 0.8]], [[-0.68, 0.82], [-0.68, 0.98]], [[-0.6, 0.82], [-0.6, 0.98]]] }; } },
+  owlFalcon: { name: 'البومة والصقر 🦉🦅', f: t => { const f = Math.sin(t * 4.5) * 0.3, bl = (t % 3) < 0.15 ? 0.02 : 0.11;
+    return { k: [ell(-0.45, 0.3, 0.38, 0.58, 24), ell(-0.6, 0.0, 0.13, 0.13, 10), ell(-0.3, 0.0, 0.13, 0.13, 10), [[0.15, -0.6 - f], [0.55, 0.05], [0.95, -0.6 - f]], [[0.55, 0.05], [0.55, 0.55]]],
+      d: [ell(-0.6, 0.0, 0.05, bl * 0.5, 5), ell(-0.3, 0.0, 0.05, bl * 0.5, 5), tri(-0.5, 0.12, -0.4, 0.12, -0.45, 0.22), tri(-0.75, -0.2, -0.65, -0.48, -0.6, -0.2), tri(-0.15, -0.2, -0.25, -0.48, -0.3, -0.2), [[-0.6, 0.45], [-0.45, 0.55], [-0.3, 0.45]], tri(0.5, 0.55, 0.6, 0.55, 0.55, 0.72), ell(0.55, 0.0, 0.07, 0.07, 6)] }; } },
+  easel: { name: 'لوحتي الجديدة 🎨', f: t => ({ k: [[[-0.8, -0.85], [0.8, -0.85], [0.8, 0.42], [-0.8, 0.42], [-0.8, -0.85]], [[-0.45, 0.42], [-0.68, 1]], [[0.45, 0.42], [0.68, 1]]],
+    d: [ell(0.45, -0.5, 0.14, 0.14, 10), [[-0.7, 0.3], [-0.35, -0.3], [-0.05, 0.1], [0.25, -0.2], [0.7, 0.3]], [[0, 0.42], [0, 0.9]], [[0.25, -0.62], [0.33, -0.55]], ell(-0.5, -0.55, 0.12, 0.07, 8, 0, t)] }) },
+  trees: { name: 'الغابة السعيدة 🌳', f: t => { const s = Math.sin(t * 2) * 0.05;
+    return { k: [tri(-0.65 + s, -0.55, -0.35, 0.45, -0.95, 0.45), tri(0 + s, -0.95, 0.34, 0.35, -0.34, 0.35), tri(0.65 + s, -0.55, 0.95, 0.45, 0.35, 0.45)],
+      d: [[[-0.65, 0.45], [-0.65, 0.95]], [[0, 0.35], [0, 0.95]], [[0.65, 0.45], [0.65, 0.95]], [[-1, 0.95], [1, 0.95]], ell(0.9, -0.85, 0.12, 0.12, 10), [[0.9, -1.05], [0.9, -1.0]], [[0.72, -0.85], [0.68, -0.85]]] }; } },
+  heartLight: { name: 'نور القلب 💛', f: t => { const r = 1 + Math.sin(t * 3) * 0.06, rays = [];
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + t * 0.3; rays.push([[Math.cos(a) * 0.95 * r, 0.05 + Math.sin(a) * 0.95 * r], [Math.cos(a) * 1.12 * r, 0.05 + Math.sin(a) * 1.12 * r]]); }
+    return { k: [heartPath(40).map(([x, y]) => [x * 0.78 * r, y * 0.78 * r + 0.05])], d: rays }; } },
+  house: { name: 'بيت الحب 🏠', f: () => ({ k: [[[-0.65, -0.05], [-0.65, 0.95], [0.65, 0.95], [0.65, -0.05]], [[-0.85, 0.0], [0, -0.85], [0.85, 0.0]]],
+    d: [[[-0.18, 0.95], [-0.18, 0.5], [0.18, 0.5], [0.18, 0.95]], heartPath(20).map(([x, y]) => [x * 0.16, y * 0.16 + 0.18]), [[0.4, -0.45], [0.4, -0.7], [0.55, -0.7], [0.55, -0.3]]] }) },
+  siblings: { name: 'إخوات جنب بعض 🤝', f: t => { const b = Math.sin(t * 4) * 0.04;
+    return { k: [ell(-0.45, -0.62 + b, 0.2, 0.2, 14), ell(0.45, -0.62 - b, 0.2, 0.2, 14), [[-0.45, -0.42], [-0.45, 0.4]], [[0.45, -0.42], [0.45, 0.4]], [[-0.45, -0.15], [0.45, -0.15]], [[-0.45, 0.4], [-0.65, 0.98]], [[-0.45, 0.4], [-0.25, 0.98]], [[0.45, 0.4], [0.25, 0.98]], [[0.45, 0.4], [0.65, 0.98]]],
+      d: [[[-0.45, -0.15], [-0.85, 0.15]], [[0.45, -0.15], [0.85, 0.15]], heartPath(16).map(([x, y]) => [x * 0.12, y * 0.12 - 0.45])] }; } },
+  eyes: { name: 'عينين بتشوف طير 👀🐦', f: t => { const f = Math.sin(t * 5) * 0.12, bx = Math.sin(t * 0.9) * 0.5, lk = bx * 0.25;
+    return { k: [ell(-0.45, 0.45, 0.42, 0.4, 20), ell(0.45, 0.45, 0.42, 0.4, 20), [[bx - 0.32, -0.7 - f], [bx, -0.5], [bx + 0.32, -0.7 - f]]],
+      d: [ell(-0.45 + lk, 0.45, 0.17, 0.17, 12), ell(0.45 + lk, 0.45, 0.17, 0.17, 12), ell(-0.45 + lk, 0.45, 0.07, 0.07, 6), ell(0.45 + lk, 0.45, 0.07, 0.07, 6), [[-0.85, -0.08], [-0.45, -0.2], [-0.08, -0.08]], [[0.08, -0.08], [0.45, -0.2], [0.85, -0.08]], [[-0.7, -0.9], [-0.55, -0.95], [-0.4, -0.88]], ell(0.75, -0.88, 0.12, 0.05, 8)] }; } },
+  ears: { name: 'ودان بتسمع الأصحاب 👂', f: t => { const arcs = [];
+    for (let i = 0; i < 3; i++) { const r = ((t * 0.6 + i / 3) % 1) * 0.5 + 0.15, a = []; for (let k = -4; k <= 4; k++) { const an = k / 4 * 0.7; a.push([-0.5 + Math.cos(an) * r, 0.2 + Math.sin(an) * r]); } arcs.push(a); }
+    const ear = sx => { const o = []; for (let k = 0; k <= 14; k++) { const an = -Math.PI / 2 + k / 14 * Math.PI * 1.25; o.push([sx * (0.72 + Math.cos(an) * 0.24), 0.15 + Math.sin(an) * 0.42]); } return o; };
+    const st = sx => { const o = []; for (let k = -4; k <= 4; k++) { const an = k / 4 * 0.7; o.push([sx * (-0.5 + Math.cos(an) * 0.32), 0.2 + Math.sin(an) * 0.32]); } return o; };
+    return { k: [ear(-1), ear(1), st(1), st(-1)], d: arcs.concat(arcs.map(a => a.map(([x, y]) => [-x, y]))).concat([[[-0.74, 0.0], [-0.62, 0.15], [-0.72, 0.3]], [[0.74, 0.0], [0.62, 0.15], [0.72, 0.3]]]) }; } },
+  feet: { name: 'قدمين بيجروا في الفناء 👣', f: t => { const st = Math.sin(t * 6) * 0.15, foot = (cx, cy, dy) => [ell(cx, cy + dy, 0.2, 0.4, 16, 0, 0)], toes = (cx, cy, dy) => [0, 1, 2, 3, 4].map(k => ell(cx - 0.14 + k * 0.07, cy - 0.5 + dy + Math.abs(k - 1.5) * 0.04, 0.035, 0.035, 5));
+    return { k: [foot(-0.35, 0.35, st)[0], foot(0.35, 0.35, -st)[0], [[-1, 0.95], [1, 0.95]]], d: toes(-0.35, 0.35, st).concat(toes(0.35, 0.35, -st), [[[-0.9, 0.1], [-0.65, 0.1]], [[-0.95, 0.3], [-0.65, 0.3]], [[0.65, 0.2], [0.9, 0.2]]]) }; } },
+  headHair: { name: 'الراس والشعر غطا ليها 💇', f: t => { const hair = []; for (let k = 0; k <= 18; k++) { const an = Math.PI + k / 18 * Math.PI; hair.push([Math.cos(an) * 0.72, 0.1 + Math.sin(an) * 0.78]); }
+    const fr = []; for (let k = 0; k <= 12; k++) fr.push([-0.72 + k * 0.12, 0.1 + (k % 2 ? 0.12 : 0) + Math.sin(t * 4 + k) * 0.02]);
+    return { k: [ell(0, 0.35, 0.6, 0.6, 22), hair], d: [fr, ell(-0.22, 0.38, 0.06, 0.06, 6), ell(0.22, 0.38, 0.06, 0.06, 6), [[-0.2, 0.62], [0, 0.72], [0.2, 0.62]], ell(-0.64, 0.4, 0.07, 0.14, 8), ell(0.64, 0.4, 0.07, 0.14, 8)] }; } },
+  schoolHouse: { name: 'مدرستي 🏫', f: t => { const fw = Math.sin(t * 6) * 0.04;
+    return { k: [[[-0.8, 0.95], [-0.8, -0.15], [0.8, -0.15], [0.8, 0.95]], [[-0.95, -0.1], [0, -0.7], [0.95, -0.1]], [[-0.2, 0.95], [-0.2, 0.45], [0.2, 0.45], [0.2, 0.95]]],
+      d: [[[-0.6, 0.05], [-0.35, 0.05], [-0.35, 0.3], [-0.6, 0.3], [-0.6, 0.05]], [[0.35, 0.05], [0.6, 0.05], [0.6, 0.3], [0.35, 0.3], [0.35, 0.05]], ell(0, -0.3, 0.13, 0.13, 10), [[0, -0.7], [0, -0.98]], [[0, -0.98], [0.28, -0.94 + fw], [0.28, -0.8 + fw], [0, -0.84]], [[-1, 0.95], [1, 0.95]]] }; } },
+  pencilCase: { name: 'القلم وبعدين يدخل المقلمة ✏️', f: t => {
+    const lt = t - (G.lineStart || 0), pr = clamp((lt - 0.9) / 1.8, 0, 1), e = pr * pr * (3 - 2 * pr);
+    const px = lerp(0.05, -0.05, e) + (pr === 0 ? Math.sin(t * 3) * 0.05 : 0), py = lerp(-0.72, 0.6, e), L0 = px - 0.6, L1 = px + 0.45, tip = px + 0.72;
+    const pen = [[L0, py - 0.13], [L1, py - 0.13], [tip, py], [L1, py + 0.13], [L0, py + 0.13], [L0, py - 0.13]];
+    return { k: [pen, [[-0.85, 0.3], [-0.85, 0.95], [0.85, 0.95], [0.85, 0.3]]],
+      d: [[[L1, py - 0.13], [L1, py + 0.13]], [[L0 + 0.14, py - 0.13], [L0 + 0.14, py + 0.13]], ell(tip - 0.04, py, 0.035, 0.035, 5), [[-0.85, 0.3], [-1.02, -0.05], [-0.15, -0.05], [0, 0.3]], [[-0.55, 0.62], [0.55, 0.62]]] }; } },
+  letterSun: { name: 'حرف الألف والشمس ✍️☀️', f: t => { const rays = []; for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + t * 0.6; rays.push([[0.5 + Math.cos(a) * 0.48, 0.15 + Math.sin(a) * 0.48], [0.5 + Math.cos(a) * 0.68, 0.15 + Math.sin(a) * 0.68]]); }
+    return { k: [ALIF, ell(0.5, 0.15, 0.36, 0.36, 22, 0, t)], fill: [ALIF, HAMZA], d: rays.concat([HAMZA, ell(0.38, 0.08, 0.04, 0.04, 4), ell(0.62, 0.08, 0.04, 0.04, 4), [[0.36, 0.26], [0.5, 0.34], [0.64, 0.26]]]) }; } },
+  teacher: { name: 'نردّد ورا المعلمة 👩‍🏫', f: t => { const pt = Math.sin(t * 3) * 0.1;
+    return { k: [[[-0.2, -0.85], [0.95, -0.85], [0.95, 0.2], [-0.2, 0.2], [-0.2, -0.85]], ell(-0.65, -0.35, 0.17, 0.17, 12), [[-0.65, -0.18], [-0.95, 0.95], [-0.35, 0.95], [-0.65, -0.18]], [[-0.55, 0.05], [-0.1, -0.35 + pt]]],
+      d: [[[0.0, -0.6], [0.7, -0.6]], [[0.0, -0.35], [0.55, -0.35]], [[0.0, -0.1], [0.75, -0.1]], ell(-0.65, -0.47, 0.2, 0.1, 10), [[0.3, 0.2], [0.2, 0.95]], [[0.75, 0.2], [0.85, 0.95]], [[-0.6, -0.3], [-0.55, -0.28]]] }; } },
+  pray: { name: 'إيدين بتدعي 🤲', f: t => { const rays = []; for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i - 3) * 0.32, l = 0.25 + Math.sin(t * 3 + i) * 0.06; rays.push([[Math.cos(a) * 0.62, -0.25 + Math.sin(a) * 0.62], [Math.cos(a) * (0.62 + l), -0.25 + Math.sin(a) * (0.62 + l)]]); }
+    return { k: [[[-0.08, -0.15], [-0.15, 0.55], [-0.4, 0.85], [-0.72, 0.6], [-0.8, -0.1], [-0.7, -0.35]], [[0.08, -0.15], [0.15, 0.55], [0.4, 0.85], [0.72, 0.6], [0.8, -0.1], [0.7, -0.35]]],
+      d: rays.concat([starPath(t).map(([x, y]) => [x * 0.1, y * 0.1 - 1.0])]) }; } }
+});
+// game answer for each scene (the word the child must recognise)
+const GAMEW = {
+  lion: ['الْأَسَدُ', '🦁'], elephant: ['الْفِيلُ وَالْقِرْدُ', '🐘'], rabbitCat: ['أَرْنَبٌ وَقِطٌّ', '🐰'], foxDuck: ['ثَعْلَبٌ وَبَطٌّ', '🦊'],
+  eagle: ['بُلْبُلٌ وَنَسْرٌ', '🦅'], owlFalcon: ['بُومَةٌ وَصَقْرٌ', '🦉'], easel: ['لَوْحَةٌ', '🎨'], trees: ['غَابَةٌ', '🌳'],
+  heartLight: ['قَلْبٌ', '💛'], house: ['بَيْتٌ', '🏠'], siblings: ['أَخِي', '🤝'], pray: ['دُعَاءٌ', '🤲'],
+  eyes: ['الْعَيْنَانِ', '👀'], ears: ['الْأُذُنَانِ', '👂'], feet: ['الْقَدَمَانِ', '👣'], headHair: ['الرَّأْسُ وَالشَّعْرُ', '💇'],
+  schoolHouse: ['مَدْرَسَةٌ', '🏫'], pencilCase: ['قَلَمٌ وَمِقْلَمَةٌ', '✏️'], letterSun: ['حَرْفٌ وَشَمْسٌ', '☀️'], teacher: ['مُعَلِّمَةٌ', '👩‍🏫']
+};
+function samplePaths(paths, n) {
+  const out = [];
+  for (const p of paths) if (p.length === 1 && out.length < n) out.push(p[0]);
+  const segs = []; let tot = 0;
+  for (const p of paths) if (p.length > 1) for (let i = 0; i < p.length - 1; i++) { const a = p[i], b = p[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); segs.push({ a, b, l, s: tot }); tot += l; }
+  const m = n - out.length;
+  for (let k = 0; k < m; k++) {
+    if (!segs.length) { out.push([0, 0]); continue; }
+    const d = tot * (k + 0.5) / m; const sg = segs.find(s => d <= s.s + s.l) || segs[segs.length - 1];
+    const f = sg.l ? (d - sg.s) / sg.l : 0; out.push([lerp(sg.a[0], sg.b[0], f), lerp(sg.a[1], sg.b[1], f)]);
+  }
+  return out;
+}
+function shapeBox() {
+  const topY = (G.game ? (innerWidth < 600 ? 420 : 330) : (innerWidth < 600 ? 250 : 215)) / PX;
+  const S = Math.max(14, Math.min(W * 0.27, (GROUND - topY - 8) / 2.15));
+  return { S, cx: W / 2, cy: GROUND - 7 - S };
+}
+function shapeFrame() {
+  const sub = SUBJ[G.song.sub] || SUBJ.other;
+  const L = G.song.ly.length ? LO(G.song.ly[G.lineIdx] || G.song.ly[0]) : {};
+  const sh = SHAPES[L.f] || SHAPES[sub.forms[G.formation % sub.forms.length]];
+  G.pose = L.f ? L.pose : null;
+  const bx = shapeBox(), S = bx.S * (1 + MUS.kick * 0.03), cx = bx.cx, cy = bx.cy, sx = S * 1.15;
+  let raw = sh.f(G.t); if (Array.isArray(raw)) raw = { k: raw, d: [] };
+  const map = ([x, y]) => [cx + x * sx, cy + y * S];
+  return { sh, paths: raw.k.map(p => p.map(map)), deco: (raw.d || []).map(p => p.map(map)), fills: (raw.fill || []).map(p => p.map(map)), cx };
+}
+function updDance() {
+  G.beatPhase = clamp((G.t - MUS.lastBeat) / (MUS.ivl || 0.5), 0, 1);
+  G.danceA = lerp(G.danceA, G.dancing ? 1 : 0, 0.06);
+  if (!G.dancing || !G.song) { G.paths = null; return; }
+  const D = G.chars.filter(c => c.mode === 'dance');
+  const fr = shapeFrame(); G.paths = fr.paths; G.deco = fr.deco; G.fills = fr.fills;
+  const pts = samplePaths(fr.paths, D.length);
+  const bn = MUS.bassN, onset = bn - MUS.prevBN > 0.3 && G.t - MUS.lastBeat > 0.15;
+  D.forEach((c, k) => {
+    const p = pts[k]; if (!p) return;
+    c.bx = lerp(c.bx, p[0] - c.w / 2, 0.13); c.by = lerp(c.by, p[1] - c.h + 1.5, 0.13);
+    if (onset && c.dy >= 0) c.hopQ = Math.max(c.hopQ, 0.6 + bn);
+    if (c.dy >= 0 && c.hopQ > 0) { c.dvy = -c.hopQ * 0.8 * c.dAmp; c.hopQ = 0; }
+    c.dvy += 0.42; c.dy += c.dvy;
+    if (c.dy >= 0) { if (c.dvy > 1.2) c.sq = Math.min(0.6, c.dvy * 0.2); c.dy = 0; c.dvy = 0; }
+    c.x = c.bx; c.y = c.by + c.dy * 0.7;
+    c.facing = p[0] < fr.cx ? 1 : -1;
+    c.rot = Math.sin(G.t * 8 + k) * 0.06 * (0.3 + bn); c.phase += 0.2;
+  });
+  MUS.prevBN = bn;
+}
+function startDance() {
+  if (G.dancing || !G.song) return; G.dancing = true; G.beatInForm = 0;
+  for (const c of G.chars) { c.mode = 'dance'; c.bx = c.x; c.by = c.y; c.dy = 0; c.dvy = 0; c.hopQ = 0; }
+  const ls = G.chars.slice().sort(() => Math.random() - 0.5);
+  for (const c of G.chars) c.bubble = null;
+  updHud(true);
+}
+function endDance() {
+  if (!G.dancing) return; G.dancing = false;
+  for (const c of G.chars) { c.mode = 'walk'; c.vx = 0; c.vy = 0; c.onGround = false; }
+  updHud(true);
+}
+
+// ============================== PARTICLES ==============================
+function puff(x, y, n, o) {
+  for (let k = 0; k < n; k++) {
+    const life = (o.life || 0.8) * rand(0.6, 1.2);
+    G.parts.push({ x: x + rand(-1, 1), y: y + rand(-1, 1), vx: rand(-1, 1) * (o.sp || 1), vy: rand(-1, 0.3) * (o.sp || 1) - (o.up || 0), life, max: life, col: pick(o.cols), g: o.g == null ? 0.12 : o.g, glyph: o.glyph ? pick(o.glyph) : null, fs: o.fs || 15 });
+  }
+  if (G.parts.length > 900) G.parts.splice(0, G.parts.length - 900);
+}
+function updParts() {
+  for (let i = G.parts.length - 1; i >= 0; i--) {
+    const p = G.parts[i]; p.life -= DT; if (p.life <= 0) { G.parts.splice(i, 1); continue; }
+    p.vy += p.g; p.vx *= 0.98; p.vy *= 0.98; p.x += p.vx; p.y += p.vy;
+    if (!p.glyph && p.y > GROUND - 0.5) { p.y = GROUND - 0.5; p.vy *= -0.3; }
+  }
+}
+
+// ============================== AUDIO ==============================
+const AU = { ctx: null, bus: null, out: null, analyser: null, noise: null };
+function initAudio() {
+  if (AU.ctx) { if (AU.ctx.state === 'suspended') AU.ctx.resume(); return; }
+  const ac = new (window.AudioContext || window.webkitAudioContext)(); AU.ctx = ac;
+  const comp = ac.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 4; comp.connect(ac.destination);
+  AU.out = ac.createGain(); AU.out.gain.value = 0.9; AU.out.connect(comp);
+  AU.bus = ac.createGain(); AU.bus.connect(AU.out);
+  AU.analyser = ac.createAnalyser(); AU.analyser.fftSize = 2048; AU.analyser.smoothingTimeConstant = 0.45; AU.bus.connect(AU.analyser);
+  MUS.freq = new Uint8Array(AU.analyser.frequencyBinCount);
+  const len = ac.sampleRate; AU.noise = ac.createBuffer(1, len, len); const d = AU.noise.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+}
+function O(type, f0, f1, dur, vol, delay, o) {
+  o = o || {}; const ac = AU.ctx; if (!ac) return; const t = ac.currentTime + (delay || 0);
+  const os = ac.createOscillator(); os.type = type; os.frequency.setValueAtTime(f0, t); if (f1) os.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t + dur * (o.slide || 1));
+  const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  let node = os; if (o.filt) { const bq = ac.createBiquadFilter(); bq.type = o.filt; bq.frequency.value = o.ff || 1000; os.connect(bq); node = bq; }
+  node.connect(g); g.connect(AU.bus); os.start(t); os.stop(t + dur + 0.05);
+}
+function N(dur, vol, type, f0, f1, delay) {
+  const ac = AU.ctx; if (!ac) return; const t = ac.currentTime + (delay || 0);
+  const s = ac.createBufferSource(); s.buffer = AU.noise; const bq = ac.createBiquadFilter(); bq.type = type; bq.frequency.setValueAtTime(f0, t); if (f1) bq.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  const g = ac.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(bq); bq.connect(g); g.connect(AU.bus); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
+}
+// cheerful school-style demo beat (C major)
+const DEMO = { on: false, timer: null, step: 0, nextT: 0, bpm: 116 };
+const BASSP = { 0: 0, 3: 0, 6: 7, 8: 5, 11: 5, 14: 7 };
+const MEL = [0, null, 2, null, 4, null, 4, null, 5, 4, 2, null, 0, null, null, null, 7, null, 7, null, 9, 7, 5, null, 4, null, 2, null, 4, null, null, null,
+  0, null, 2, null, 4, null, 5, null, 7, null, 9, null, 7, 5, 4, null, 5, null, 4, null, 2, null, 4, 2, 0, null, -1, null, 0, null, null, null];
+function demoStart() { initAudio(); stopFile(); if (DEMO.on) return; DEMO.on = true; DEMO.step = 0; DEMO.nextT = AU.ctx.currentTime + 0.08; DEMO.timer = setInterval(demoSched, 25); }
+function demoStop() { DEMO.on = false; clearInterval(DEMO.timer); }
+function demoSched() { const spb = 60 / DEMO.bpm / 4; while (DEMO.nextT < AU.ctx.currentTime + 0.12) { playStep(DEMO.step, DEMO.nextT - AU.ctx.currentTime); DEMO.nextT += spb; DEMO.step = (DEMO.step + 1) % 64; } }
+function playStep(s, d) {
+  const s16 = s % 16;
+  if (s16 % 4 === 0) O('sine', 150, 42, 0.3, 0.95, d, { slide: 0.45 });
+  if (s16 === 4 || s16 === 12) { N(0.14, 0.32, 'bandpass', 1900, 900, d); N(0.05, 0.2, 'highpass', 3000, null, d + 0.012); }
+  if (s16 % 2 === 0) N(0.03, 0.1, 'highpass', 8000, null, d);
+  if (BASSP[s16] != null) O('triangle', 65.41 * Math.pow(2, BASSP[s16] / 12), null, 0.22, 0.35, d, { filt: 'lowpass', ff: 600 });
+  const mn = MEL[s]; if (mn != null) { const f = 523.25 * Math.pow(2, mn / 12); O('square', f, null, 0.2, 0.06, d, { filt: 'lowpass', ff: 2600 }); O('sine', f * 2, null, 0.18, 0.04, d); }
+}
+// audio file player
+const AUD = { el: null, src: null, url: null };
+function stopFile() {
+  if (AUD.el) { AUD.el.pause(); try { AUD.src.disconnect(); } catch (e) { } if (!AUD.own) URL.revokeObjectURL(AUD.url); }
+  if (AUD.backing) { AUD.backing.pause(); AUD.backing = null; }
+  AUD.own = false; AUD.timed = false; AUD.voice = false;
+  AUD.el = AUD.src = AUD.url = null; updAudioUI();
+}
+function playBlob(blob, name, srcUrl, timed) {
+  initAudio(); demoStop(); stopFile();
+  AUD.url = srcUrl || URL.createObjectURL(blob); AUD.el = new Audio(AUD.url); AUD.own = !!srcUrl; AUD.timed = !!srcUrl || !!timed;
+  AUD.src = AU.ctx.createMediaElementSource(AUD.el); AUD.src.connect(AU.bus);
+  AUD.el.addEventListener('ended', () => { if (AUD.backing) AUD.backing.pause(); updAudioUI(); toast('النشيد خلص 👏 دوسي تشغيل تاني لو عايزة', 2.4); });
+  AUD.el.play().then(updAudioUI).catch(() => { updAudioUI(); toast('دوسي ▶️ تشغيل عشان النشيد يبدأ', 2.4); });
+  if (name) toast('شغالين على: ' + name + ' 🎶', 2.2);
+}
+const fileOn = () => !!(AUD.el && !AUD.el.paused);
+const timedSong = () => !!(G.song && G.song.ly.length && LO(G.song.ly[0]).at != null);
+// the clock the lyrics follow: the recording session, or the song / recorded voice that is playing
+function nowT() {
+  if (REC.on) return REC.backing ? REC.backing.currentTime : (performance.now() - REC.t0) / 1000;
+  if (AUD.timed && AUD.el) return AUD.el.currentTime;
+  return null;
+}
+const syncOn = () => timedSong() && nowT() !== null;
+function updSync() {
+  if (!syncOn()) return; const tm = nowT(), ly = G.song.ly; let i = 0;
+  for (let k = 0; k < ly.length; k++) if (tm >= LO(ly[k]).at - 0.05) i = k;
+  if (i !== G.lineIdx) setLine(i);
+}
+const songAudio = () => G.song && G.song.audio;
+const anySource = () => DEMO.on || fileOn() || REC.on;
+function updAudioUI() {
+  const bp = document.getElementById('bPlay'); bp.hidden = !AUD.el && !AUD.pending && !songAudio(); bp.textContent = fileOn() ? '⏸ إيقاف' : '▶️ تشغيل';
+  document.getElementById('bDemo').classList.toggle('on', DEMO.on);
+  document.getElementById('lFile').textContent = AUD.el || songAudio() ? '📂 ملف تاني' : '📂 ملف النشيد';
+  if (!AUD.el && songAudio()) bp.textContent = '▶️ شغّلي النشيد';
+  if (AUD.voice) bp.textContent = fileOn() ? '⏸ إيقاف' : '▶️ تشغيل';
+  const vid = G.song && 'voice:' + G.song.id, hasV = !!(vid && AUDIO_IDS.has(vid));
+  const bm = document.getElementById('bMine'); bm.hidden = !hasV; bm.textContent = AUD.voice && fileOn() ? '⏸ صوتي' : '🎧 اسمع صوتي';
+  document.getElementById('bVoiceDel').hidden = !hasV;
+  document.getElementById('bRec').classList.toggle('mute', REC.on);
+}
+
+// ---------- beat detection ----------
+function bandAvg(lo, hi) {
+  const bh = AU.ctx.sampleRate / AU.analyser.fftSize; const a = Math.max(1, Math.floor(lo / bh)), b = Math.min(MUS.freq.length - 1, Math.ceil(hi / bh));
+  let s = 0; for (let i = a; i <= b; i++) s += MUS.freq[i]; return s / ((b - a + 1) * 255);
+}
+function updMusic() {
+  MUS.kick *= 0.88; MUS.heavy *= 0.9;
+  if (G.game && !anySource()) { if (!G.dancing) startDance(); MUS.bassN *= 0.9; return; }
+  if (!AU.ctx || !anySource()) {
+    for (let i = 0; i < 4; i++) MUS.bandS[i] *= 0.9; MUS.bassN *= 0.9; MUS.absentT += DT; MUS.presentT = 0;
+    if (G.dancing && MUS.absentT > 1.2) endDance(); return;
+  }
+  AU.analyser.getByteFrequencyData(MUS.freq);
+  const bands = [bandAvg(30, 120), bandAvg(120, 450), bandAvg(450, 2200), bandAvg(2200, 9000)];
+  for (let i = 0; i < 4; i++) { MUS.bandMax[i] = Math.max(bands[i], MUS.bandMax[i] * 0.998, 0.03); MUS.bandS[i] = Math.max(clamp(bands[i] / MUS.bandMax[i] * 0.95, 0, 1), MUS.bandS[i] * 0.9); }
+  const e = bandAvg(38, 150);
+  MUS.bassMax = Math.max(e, MUS.bassMax * 0.9975, 0.02);
+  MUS.bassFloor = MUS.bassFloor == null ? e : lerp(MUS.bassFloor, e, e < MUS.bassFloor ? 0.2 : 0.004);
+  const bn = clamp((e - MUS.bassFloor) / Math.max(0.015, MUS.bassMax - MUS.bassFloor), 0, 1);
+  MUS.bassN = Math.max(bn, MUS.bassN * 0.86);
+  MUS.hist.push(e); if (MUS.hist.length > 50) MUS.hist.shift();
+  let avg = 0; for (const v of MUS.hist) avg += v; avg /= MUS.hist.length;
+  if (e > Math.max(0.03, avg * 1.12 + 0.008) && bn > 0.5 && e > MUS.prevE && G.t - MUS.lastBeat > 0.27) {
+    const gap = G.t - MUS.lastBeat; if (gap < 1.2) MUS.ivl = lerp(MUS.ivl, clamp(gap, 0.28, 1), 0.25);
+    MUS.lastBeat = G.t; MUS.kick = 1; if (e > avg * 1.3 && bn > 0.85) MUS.heavy = 1; onBeat(false);
+  }
+  MUS.prevE = e;
+  MUS.level = bandAvg(30, 10000);
+  if (MUS.level > 0.02) { MUS.presentT += DT; MUS.absentT = 0; } else { MUS.absentT += DT; MUS.presentT = Math.max(0, MUS.presentT - DT * 0.5); }
+  if (!G.dancing && MUS.presentT > 0.5) startDance();
+  if (G.dancing && MUS.absentT > 2.2 && !G.game) endDance();
+  if (G.dancing && G.t - MUS.lastBeat > 1.1) { MUS.virt += DT; if (MUS.virt > 0.5) { MUS.virt = 0; MUS.kick = 0.6; onBeat(true); } } else MUS.virt = 0;
+}
+function onBeat(virtual) {
+  if (!G.dancing || !G.song) return;
+  const bn = MUS.bassN; for (const c of G.chars) if (c.mode === 'dance') c.hopQ = virtual ? 0.7 + bn : 0.9 + bn * 1.6;
+  const sub = SUBJ[G.song.sub] || SUBJ.other;
+  if (++G.beatInForm > 16) { G.beatInForm = 1; G.formation = (G.formation + 1) % sub.forms.length; }
+  if (G.autoLines && !syncOn() && G.song.ly.length) { if (++G.lineBeats >= 8) { G.lineBeats = 0; setLine(G.lineIdx + 1); } }
+}
+
+// ============================== LYRICS ==============================
+function setLine(i) {
+  if (i === G.lineIdx && G._lineSet === G.song) return; G._lineSet = G.song;
+  const ly = G.song ? G.song.ly : []; if (!ly.length) return;
+  G.lineIdx = ((i % ly.length) + ly.length) % ly.length; G.lineStart = G.t;
+  const cur = document.getElementById('lyCur'); cur.classList.add('swap');
+  setTimeout(() => { cur.innerHTML = LT(ly[G.lineIdx]).split(/\s+/).filter(Boolean).map(w => '<span class="w">' + esc(w) + '</span>').join(' '); G.kWords = -1; cur.classList.remove('swap'); }, 160);
+  document.getElementById('lyNext').textContent = ly.length > 1 ? 'وبعدها: ' + LT(ly[(G.lineIdx + 1) % ly.length]) : '';
+  const L = LO(ly[G.lineIdx]);
+  void L;
+  document.getElementById('lyPos').textContent = (G.lineIdx + 1) + ' / ' + ly.length;
+}
+
+// ============================== VIEWS ==============================
+let FILTER = 'all';
+function renderLib() {
+  const list = allSongs();
+  document.getElementById('grid').innerHTML = list.length ? list.map(s => {
+    const sub = SUBJ[s.sub] || SUBJ.other, mine = !BUILTIN.includes(s);
+    return `<div style="position:relative"><button class="card" data-id="${esc(s.id)}" style="--c:${s.col || sub.col}"><span class="ic">${s.ic || '🎵'}</span><b>${esc(s.title)}</b><small>${s.ly.length} سطور</small><span class="first">${esc(LT(s.ly[0] || ''))}</span>${AUDIO_IDS.has('voice:' + s.id) ? '<span class="tag">🎤 فيه تسجيل بصوتك</span>' : ''}${s.audio ? '<span class="tag">🎵 بالصوت والتشكيلات</span>' : AUDIO_IDS.has(s.id) ? '<span class="tag">🎵 ملف الصوت محفوظ</span>' : ''}</button>${mine ? `<button class="del" data-del="${esc(s.id)}" aria-label="امسحي النشيد">✕</button>` : ''}</div>`;
+  }).join('') : '<p class="empty">مفيش أناشيد لسه… دوسي «نشيد جديد» ✍️</p>';
+}
+function showView() {
+  const h = location.hash.replace('#', ''), id = h.startsWith('song-') ? h.slice(5) : null, s = id && songById(id);
+  if (REC.on) stopRec(); recp.hidden = true; G.myVoice = null;
+  demoStop(); stopFile(); endGame(true); endDance();
+  if (s) {
+    G.view = 'stage'; G.song = s; G.formation = 0; G.beatInForm = 0; G.lineBeats = 0;
+    const sub = SUBJ[s.sub] || SUBJ.other;
+    document.getElementById('lib').hidden = true; document.getElementById('stage').hidden = false;
+    const sj = document.getElementById('sj'); sj.textContent = '📖 عربي • أولى ابتدائي'; sj.style.setProperty('--c', s.col || sub.col);
+    document.getElementById('sTitle').textContent = s.title;
+    document.getElementById('lyCur').textContent = LT(s.ly[0] || ''); G.lineIdx = 0; G._lineSet = null; setLine(0);
+    say(pick(G.chars), s.audio ? 'دوسي «شغّلي النشيد» وإحنا نمثّل الكلام! 💃' : 'شغّلي النشيد وإحنا نرقص! 🎶', 3);
+    if (!s.audio && AUDIO_IDS.has(s.id)) loadAudio(s.id).then(b => { if (b && G.song === s) { AUD.pending = b; updAudioUI(); } });
+  } else {
+    G.view = 'lib'; G.song = null; AUD.pending = null;
+    document.getElementById('lib').hidden = false; document.getElementById('stage').hidden = true; renderLib();
+  }
+  if (THEME(s) !== G.theme) { G.theme = THEME(s); buildBG(); }
+  updHud(true); updAudioUI();
+}
+function go(hash) { if (location.hash === hash || (!location.hash && hash === '#lib')) showView(); else location.hash = hash; }
+window.addEventListener('hashchange', showView);
+
+document.getElementById('grid').addEventListener('click', e => {
+  const d = e.target.closest('[data-del]');
+  if (d) { const id = d.dataset.del; if (d.dataset.sure) { USER = USER.filter(s => s.id !== id); saveUser(); delAudio(id); renderLib(); toast('اتمسح النشيد 🗑️'); } else { d.dataset.sure = 1; d.textContent = 'متأكدة؟'; d.style.width = 'auto'; d.style.padding = '0 8px'; } return; }
+  const c = e.target.closest('[data-id]'); if (c) { initAudio(); go('#song-' + c.dataset.id); }
+});
+document.getElementById('bBack').onclick = () => go('#lib');
+document.getElementById('bPrev').onclick = () => { G.lineBeats = 0; setLine(G.lineIdx - 1); };
+document.getElementById('bNext').onclick = () => { G.lineBeats = 0; setLine(G.lineIdx + 1); };
+document.getElementById('bAuto').onclick = e => { G.autoLines = !G.autoLines; e.currentTarget.classList.toggle('on', G.autoLines); toast(G.autoLines ? 'الكلمات هتتقلب لوحدها كل ٨ نبضات ⏱️' : 'إنتي اللي هتقلبي الكلمات بإيدك ✋', 2); };
+document.getElementById('bDemo').onclick = () => { initAudio(); if (DEMO.on) demoStop(); else demoStart(); updAudioUI(); };
+document.getElementById('bPlay').onclick = () => {
+  initAudio();
+  if ((!AUD.el || AUD.voice) && songAudio()) { G.lineIdx = -1; playBlob(null, G.song.title, G.song.audio); setLine(0); return; }
+  if (!AUD.el && AUD.pending) { playBlob(AUD.pending, G.song && G.song.title); AUD.pending = null; return; }
+  if (AUD.el && AUD.el.ended && AUD.timed) { AUD.el.currentTime = 0; }
+  if (!AUD.el) return; if (AUD.el.paused) { demoStop(); AUD.el.play().then(updAudioUI).catch(() => { }); } else { AUD.el.pause(); updAudioUI(); }
+};
+document.getElementById('file').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f || !G.song) return;
+  playBlob(f, f.name); AUD.pending = null; setLine(0); G.lineBeats = 0;
+  const id = G.song.id; saveAudio(id, f).then(() => { if (AUDIO_IDS.has(id)) toast('اتحفظ الملف مع النشيد ده في المتصفح 💾', 2.4); });
+});
+// new song dialog
+const dlg = document.getElementById('dlg');
+document.getElementById('bNew').onclick = () => { dlg.hidden = false; document.getElementById('nTitle').focus(); };
+document.getElementById('bCancel').onclick = () => { dlg.hidden = true; };
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.hidden = true; });
+document.getElementById('fNew').addEventListener('submit', e => {
+  e.preventDefault();
+  const title = document.getElementById('nTitle').value.trim(), ly = document.getElementById('nLy').value.split('\n').map(s => s.trim()).filter(Boolean);
+  if (!title || !ly.length) return;
+  const s = { id: 'u' + Date.now().toString(36), sub: 'ar', title, ly };
+  USER.push(s); saveUser(); dlg.hidden = true; e.target.reset();
+  toast('اتضاف «' + title + '» للمكتبة 🎉', 2.4); go('#song-' + s.id);
+});
+window.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input,textarea,select')) return;
+  if (e.key === 'Escape') { if (!dlg.hidden) dlg.hidden = true; else if (G.game) endGame(); else if (G.view === 'stage') go('#lib'); }
+  if (G.view !== 'stage') return;
+  if (e.key === 'ArrowLeft') { G.lineBeats = 0; setLine(G.lineIdx + 1); }
+  if (e.key === 'ArrowRight') { G.lineBeats = 0; setLine(G.lineIdx - 1); }
+});
+
+// ============================== RENDER ==============================
+function R(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
+function pline(x0, y0, x1, y1, c) {
+  ctx.fillStyle = c; const dx = x1 - x0, dy = y1 - y0, n = Math.max(1, Math.round(Math.max(Math.abs(dx), Math.abs(dy))));
+  for (let i = 0; i <= n; i++) ctx.fillRect(Math.round(x0 + dx * i / n), Math.round(y0 + dy * i / n), 1, 1);
+}
+let seed = 1; const srand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+// ---------- backgrounds: one painted scene per theme (school / forest / home), drawn once into an offscreen canvas
+function buildBG() {
+  bg.width = cv.width; bg.height = cv.height; const b = bgx; b.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const gy = GROUND * PX; seed = 11;
+  const P = (x, y, w, h, c) => { b.fillStyle = c; b.fillRect(Math.round(x) * PX, Math.round(y) * PX, Math.max(1, Math.round(w)) * PX, Math.max(1, Math.round(h)) * PX); };
+  const disc = (cx, cy, r, c) => { for (let dy = -r; dy <= r; dy++) { const w = Math.round(Math.sqrt(r * r - dy * dy)); P(cx - w, cy + dy, w * 2, 1, c); } };
+  const sky = (a, c) => { const g = b.createLinearGradient(0, 0, 0, gy); g.addColorStop(0, a); g.addColorStop(1, c); b.fillStyle = g; b.fillRect(0, 0, SW, gy); };
+  const cloud = (x, y, s) => { disc(x, y, 4 * s, '#ffffff'); disc(x + 5 * s, y - 2 * s, 5 * s, '#ffffff'); disc(x + 11 * s, y, 4 * s, '#ffffff'); P(x - 4 * s, y, 19 * s, 4 * s, '#ffffff'); P(x - 3 * s, y + 3 * s, 17 * s, 1, '#dbeefa'); };
+  const sun = (x, y) => { disc(x, y, 12, 'rgba(255,230,120,.35)'); disc(x, y, 9, '#ffd84a'); disc(x - 2, y - 2, 5, '#fff1a6'); };
+  const tree = (x, base, h, c1, c2) => { P(x - 1, base - h * 0.35, 3, h * 0.35, '#7a4e2a'); disc(x, base - h * 0.6, Math.round(h * 0.33), c1); disc(x - 2, base - h * 0.68, Math.round(h * 0.2), c2); };
+  const pine = (x, base, h, c1, c2) => { P(x - 1, base - 5, 3, 5, '#6b4426'); for (let i = 0; i < h; i++) { const w = Math.round(1 + i * 0.42), y = base - 5 - h + i; P(x - w, y, w, 1, c2); P(x, y, w + 1, 1, c1); } };
+  const th = G.theme || 'school';
+  const hills = (base, amp, f, ph, col) => { for (let x = 0; x < W; x++) { const h = base + amp * Math.sin(x * f + ph); P(x, GROUND - h, 1, h, col); } };
+  if (th === 'plain') {
+    sky('#e9f3fb', '#f8fbfe'); P(0, GROUND, W, H - GROUND, '#e4e9f0'); P(0, GROUND, W, 1, '#f3f6fa');
+  } else if (th === 'forest') {
+    sky('#bfe6f5', '#eef9f3'); disc(Math.round(W * 0.88), 22, 8, 'rgba(255,226,120,.7)');
+    hills(40, 10, 0.022, 1, '#cbe9cf'); hills(24, 7, 0.035, 3, '#b3dfba');
+    for (const x of [W * 0.04, W * 0.1, W * 0.9, W * 0.96]) tree(Math.round(x), GROUND, 38, '#8fcf98', '#a3d9aa');
+    P(0, GROUND, W, H - GROUND, '#86c97a'); P(0, GROUND, W, 1, '#a3d993');
+  } else if (th === 'home') {
+    sky('#fdf2e3', '#f8e5cb');
+    const wx = Math.max(4, Math.round(W * 0.05)), wy = GROUND - 66;
+    P(wx - 2, wy - 2, 30, 34, '#ffffff'); P(wx, wy, 26, 30, '#cfeaf8'); P(wx + 12, wy, 2, 30, '#ffffff'); P(wx, wy + 14, 26, 2, '#ffffff');
+    const fx = W - Math.max(4, Math.round(W * 0.05)) - 18; P(fx - 1, GROUND - 74, 20, 16, '#e3c39a'); P(fx, GROUND - 73, 18, 14, '#fff4e3'); disc(fx + 9, GROUND - 66, 3, '#f7b3bf');
+    P(0, GROUND - 3, W, 3, '#e9c9a0');
+    P(0, GROUND, W, H - GROUND, '#dcae7c'); for (let y = GROUND + 5; y < H; y += 6) P(0, y, W, 1, 'rgba(150,95,50,.18)');
+  } else {
+    sky('#cfeafb', '#f2f9ff');
+    const bx0 = Math.round(W * 0.1), bx1 = Math.round(W * 0.9), top = GROUND - 34;
+    P(bx0, top, bx1 - bx0, GROUND - top, '#f7ecd3'); P(bx0 - 2, top - 3, bx1 - bx0 + 4, 3, '#ecd5a8');
+    for (let x = bx0 + 6; x < bx1 - 10; x += 16) P(x, top + 8, 9, 11, '#e1eef6');
+    P(Math.round(W / 2) - 7, GROUND - 14, 14, 14, '#e2c49a');
+    const fx = Math.round(W * 0.05); P(fx, GROUND - 56, 1, 56, '#c9ced9'); P(fx + 1, GROUND - 55, 12, 3, '#e0707e'); P(fx + 1, GROUND - 52, 12, 3, '#ffffff'); P(fx + 1, GROUND - 49, 12, 3, '#555a66');
+    P(0, GROUND, W, H - GROUND, '#e8dcc2'); P(0, GROUND, W, 1, '#f4ecd8');
+  }
+  // soft spotlight behind the formation so the dotted picture stands out
+  { const bx = shapeBox(), g = b.createRadialGradient(bx.cx * PX, bx.cy * PX, 0, bx.cx * PX, bx.cy * PX, bx.S * 1.6 * PX);
+    g.addColorStop(0, 'rgba(255,255,255,.7)'); g.addColorStop(0.7, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); b.fillStyle = g; b.fillRect(0, 0, SW, gy); }
+  // soft light at the edges so the dancers in the middle stand out
+  const vg = b.createRadialGradient(SW / 2, gy * 0.55, Math.min(SW, gy) * 0.35, SW / 2, gy * 0.55, Math.max(SW, gy) * 0.85);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.08)'); b.fillStyle = vg; b.fillRect(0, 0, SW, gy);
+}
+function pose(c) {
+  const t = G.t, k = c.i * 1.7, p = { lb: 0.1, lf: -0.1, ab: 0.2, af: -0.15, eyes: 'normal', mouth: 'none', bob: 0, hb: 0 };
+  if ((t * 0.7 + c.i * 0.37) % 4 < 0.1) p.eyes = 'blink';
+  if (c.mode === 'dance') {
+    const b = G.beatPhase, bn = MUS.bassN, w = Math.sin(t * 8 + k), pump = clamp(bn * 1.3, 0, 1) * (1 - b);
+    p.hb = (b < 0.3 && bn > 0.25) ? 1 : 0;
+    if (c.dy < -0.8) { p.lb = 0.75; p.lf = -0.75; } else { p.lb = Math.sin(b * Math.PI * 2 + k) * (0.25 + bn * 0.5); p.lf = -p.lb; }
+    if (c.i % 2) { p.ab = 1.5 + pump * 1.5 + w * 0.2; p.af = 1.5 + pump * 1.5 - w * 0.2; } else { p.ab = 2.9 - pump * 1.3 + w * 0.2; p.af = 2.9 - pump * 1.3 - w * 0.2; }
+    p.eyes = 'happy'; p.mouth = (b < 0.5 || bn > 0.6) ? 'open' : 'smile';
+    const fl = Math.sin(t * 7 + k * 0.3);
+    switch (G.pose) {
+      case 'roar': p.af = 2.5 + w * 0.25; p.ab = 2.2 - w * 0.25; p.mouth = 'open'; p.eyes = 'normal'; break;
+      case 'swing': p.af = 1.6 + Math.sin(t * 5 + k) * 0.9; p.ab = 0.4; break;
+      case 'ears': p.af = Math.PI - 0.15; p.ab = Math.PI + 0.15; p.hb = b < 0.3 ? 1 : 0; break;
+      case 'waddle': p.af = 0.9 + fl * 0.3; p.ab = -0.9 - fl * 0.3; break;
+      case 'wings': p.af = Math.PI / 2 + fl * 0.55; p.ab = -Math.PI / 2 - fl * 0.55; break;
+      case 'paint': p.af = 2.0 + Math.sin(t * 11 + k) * 0.55; p.ab = 0.3; break;
+      case 'up': p.af = 2.95 + w * 0.2; p.ab = 2.95 - w * 0.2; break;
+      case 'hug': p.af = 1.25; p.ab = 1.1; p.mouth = 'smile'; break;
+      case 'hands': p.af = 1.65; p.ab = -1.65; p.mouth = 'smile'; break;
+      case 'wave': p.af = Math.PI - 0.3 + Math.sin(t * 12 + k) * 0.35; p.ab = 0.2; p.mouth = 'open'; break;
+      case 'pencil': p.af = 2.9; p.ab = 0.4; p.mouth = 'smile'; break;
+      case 'repeat': { const sp = (t * 3 + k * 0.1) % 1 < 0.5; p.af = sp ? Math.PI : 2.4; p.ab = 0.3; p.mouth = sp ? 'open' : 'smile'; break; }
+      case 'look': p.af = 2.75; p.ab = 0.25; p.eyes = 'normal'; p.hb = 0; break;
+      case 'listen': p.af = Math.PI - 0.35; p.ab = 0.3 + w * 0.2; p.mouth = 'smile'; break;
+      case 'run': { const r = Math.sin(t * 16 + k); p.lb = r * 0.9; p.lf = -r * 0.9; p.ab = -r * 1.1; p.af = r * 1.1; p.mouth = 'open'; break; }
+      case 'head': p.af = Math.PI - 0.25 + Math.sin(t * 9 + k) * 0.12; p.ab = Math.PI + 0.25; p.mouth = 'smile'; break;
+      case 'pray': p.af = 2.35; p.ab = 2.2; p.mouth = 'smile'; p.eyes = 'blink'; p.lb = 0; p.lf = 0; break;
+    }
+    return p;
+  }
+  if (!c.onGround) { const w = Math.sin(t * 25 + k) * 0.4; p.lb = 0.6 + w; p.lf = -0.6 - w; p.ab = Math.PI - 0.7 + w; p.af = Math.PI + 0.7 - w; p.eyes = 'happy'; p.mouth = 'open'; return p; }
+  const sp = Math.abs(c.vx);
+  if (sp > 0.05) { const a = Math.min(1, sp * 1.3) * 0.8, s = Math.sin(c.phase); p.lb = s * a; p.lf = -s * a; p.ab = -s * a * 1.1; p.af = s * a * 1.1; p.bob = Math.abs(s) > 0.75 ? -1 : 0; }
+  if (c.bubble) { p.mouth = 'smile'; p.af = 2.6; }
+  return p;
+}
+function drawHair(c) {
+  const h = c.hairCol, d = c.hairD;
+  switch (c.hair) {
+    case 'short': R(0, -1, 8, 2, h); R(0, 0, 2, 3, h); R(5, 0, 2, 1, h); R(1, -1, 4, 1, d); break;
+    case 'spiky': R(0, -1, 8, 2, h); R(0, 0, 2, 3, h); R(1, -2, 1, 1, h); R(3, -2, 1, 1, h); R(5, -2, 1, 1, h); R(4, -3, 1, 1, h); break;
+    case 'curly': R(-1, -1, 9, 2, h); R(-1, 0, 3, 4, h); R(0, -2, 2, 1, h); R(3, -2, 2, 1, h); R(6, -2, 2, 1, h); R(1, -1, 1, 1, d); R(4, -1, 1, 1, d); break;
+    case 'long': R(0, -1, 8, 2, h); R(-1, 0, 3, 9, h); R(5, 0, 2, 1, h); R(-1, 7, 2, 2, d); R(-1, -1, 2, 2, c.bow); break;
+    case 'pony': R(0, -1, 8, 2, h); R(0, 0, 2, 3, h); R(-2, 1, 2, 5, h); R(-2, 5, 1, 2, d); R(-1, 0, 1, 2, c.bow); break;
+    case 'hijab': R(-1, -2, 9, 3, h); R(-1, 0, 3, 9, h); R(7, -1, 1, 7, h); R(1, 6, 7, 2, h); R(-1, -2, 9, 1, d); R(0, 8, 2, 1, d); break;
+  }
+}
+const OUT = '#15121c', PANTS = NAVY, PANTSB = NAVY_B, EYE = '#15121c';
+function limb(x, y, a, len, col) { const ex = x + Math.sin(a) * len, ey = y + Math.cos(a) * len; pline(x, y, ex, ey, col); R(Math.round(ex), Math.round(ey), 2, 1, OUT); }
+function armDraw(c, x, y, a, col) { const ex = x + Math.sin(a) * 3, ey = y + Math.cos(a) * 3; pline(x, y, ex, ey, col); R(Math.round(ex), Math.round(ey), 1, 1, c.skin); }
+function drawChar(c) {
+  const p = pose(c);
+  ctx.save();
+  ctx.translate(c.x + c.w / 2, c.y + c.h);
+  if (c.rot) { ctx.translate(0, -c.h / 2); ctx.rotate(c.rot); ctx.translate(0, c.h / 2); }
+  if (c.sq > 0.02) ctx.scale(1 + c.sq * 0.3, 1 - c.sq * 0.35);
+  ctx.translate(-4, -12 + p.bob);
+  if (c.facing < 0) { ctx.translate(8, 0); ctx.scale(-1, 1); }
+  limb(3.5, 9.5, p.lb, 2.5, PANTSB); armDraw(c, 2.5, 6.5, p.ab, c.dark);
+  R(2, 6, 4, 3, c.col); R(2, 8, 4, 1, c.dark); R(4, 6, 1, 1, '#ffffff'); R(5, 7, 1, 1, '#ffffff'); R(2, 9, 4, 1, PANTS);
+  if (p.hb) ctx.translate(0, p.hb);
+  R(0, 0, 8, 7, OUT); R(1, 1, 6, 5, c.skin); R(1, 5, 6, 1, c.skinD);
+  if (p.eyes === 'blink') { R(4, 3, 1, 1, c.skinD); R(6, 3, 1, 1, c.skinD); }
+  else if (p.eyes === 'happy') { R(4, 2, 1, 1, EYE); R(6, 2, 1, 1, EYE); R(3, 4, 1, 1, '#ff8a8a'); }
+  else { R(4, 3, 1, 1, EYE); R(6, 3, 1, 1, EYE); }
+  if (p.mouth === 'open') R(5, 4, 2, 2, '#5a1424'); else if (p.mouth === 'smile') { R(4, 5, 3, 1, '#5a1424'); R(6, 4, 1, 1, '#5a1424'); }
+  drawHair(c);
+  if (p.hb) ctx.translate(0, -p.hb);
+  limb(4.5, 9.5, p.lf, 2.5, PANTS); armDraw(c, 5, 6.5, p.af, c.col);
+  ctx.restore();
+}
+function drawShadow(c) {
+  const hgt = GROUND - (c.y + c.h); if (hgt > 160) return;
+  ctx.fillStyle = `rgba(0,0,0,${0.35 * (1 - hgt / 160)})`; ctx.beginPath(); ctx.ellipse(c.x + c.w / 2, GROUND, 5 * (1 - hgt / 320), 1.3, 0, 0, Math.PI * 2); ctx.fill();
+}
+// the picture is drawn as big, evenly spaced dots (like a connect-the-dots page) over a soft white silhouette
+const DOT_MAIN = '#1f3a93', DOT_DETAIL = '#f0642d';
+function dot(x, y, r, col) {
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, r + 0.6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+}
+function dotPath(p, gap, r, col) {
+  if (p.length === 1) { dot(p[0][0], p[0][1], r * 1.7, col); return; }
+  let carry = 0;
+  for (let i = 0; i < p.length - 1; i++) {
+    const [ax, ay] = p[i], [bx, by] = p[i + 1], len = Math.hypot(bx - ax, by - ay); let d = carry;
+    for (; d <= len; d += gap) { const f = len ? d / len : 0; dot(ax + (bx - ax) * f, ay + (by - ay) * f, r, col); }
+    carry = d - len;
+  }
+}
+const closed = p => p.length > 2 && Math.hypot(p[0][0] - p[p.length - 1][0], p[0][1] - p[p.length - 1][1]) < 0.5;
+function fillClosed(paths, col) {
+  ctx.fillStyle = col;
+  for (const p of paths) if (closed(p)) { ctx.beginPath(); p.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.fill(); }
+}
+function lineUnder(paths, w, col) {
+  ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const p of paths) if (p.length > 1) { ctx.beginPath(); p.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); }
+}
+function drawGuide() {
+  if (!G.paths || G.danceA < 0.02 || !G.song) return;
+  ctx.save(); ctx.globalAlpha = G.danceA;
+  fillClosed(G.paths, 'rgba(255,255,255,0.62)');
+  fillClosed(G.deco || [], 'rgba(240,100,45,0.22)');
+  if (G.fills && G.fills.length) fillClosed(G.fills, 'rgba(31,58,147,0.85)');
+  lineUnder(G.deco || [], 2.6, '#ffffff'); lineUnder(G.deco || [], 1.1, 'rgba(240,100,45,0.55)');
+  lineUnder(G.paths, 3.4, '#ffffff'); lineUnder(G.paths, 1.6, 'rgba(31,58,147,0.45)');
+  for (const p of G.deco || []) dotPath(p, 3.2, 1.05, DOT_DETAIL);
+  for (const p of G.paths) dotPath(p, 4.4, 1.6, DOT_MAIN);
+  ctx.restore();
+}
+function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function drawBubble(c) {
+  const b = c.bubble; ctx.globalAlpha = Math.min(1, b.t * 4, (b.max - b.t) * 10 + 0.1);
+  ctx.font = '700 ' + Math.round(13 * TS) + 'px Cairo'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+  const bw = ctx.measureText(b.text).width + 16 * TS, bh = Math.round(24 * TS);
+  const sx = (c.x + c.w / 2) * PX, sy = (c.y - 5) * PX, bx = clamp(sx - bw / 2, 4, SW - bw - 4), by = Math.max(4, sy - bh - 8);
+  ctx.fillStyle = '#fffdf3'; ctx.strokeStyle = '#1b1b24'; ctx.lineWidth = 2; roundRect(bx, by, bw, bh, 7); ctx.fill(); ctx.stroke();
+  const tx = clamp(sx, bx + 10, bx + bw - 10);
+  ctx.beginPath(); ctx.moveTo(tx - 5, by + bh - 1); ctx.lineTo(tx, by + bh + 7); ctx.lineTo(tx + 5, by + bh - 1); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#1b1b24'; ctx.fillText(b.text, bx + bw / 2, by + bh / 2 + 1); ctx.globalAlpha = 1;
+}
+function render() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(bg, 0, 0);
+  const sx = (Math.random() - 0.5) * G.shake, sy = (Math.random() - 0.5) * G.shake;
+  ctx.setTransform(DPR * PX, 0, 0, DPR * PX, sx * DPR, sy * DPR); ctx.imageSmoothingEnabled = false;
+  drawGuide();
+  for (const c of G.chars) drawShadow(c);
+  for (const c of G.chars) drawChar(c);
+  for (const p of G.parts) if (!p.glyph) { ctx.globalAlpha = Math.min(1, p.life / p.max * 2); R(Math.round(p.x), Math.round(p.y), 1, 1, p.col); }
+  ctx.globalAlpha = 1;
+  ctx.setTransform(DPR, 0, 0, DPR, sx * DPR, sy * DPR);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+  for (const p of G.parts) if (p.glyph) { ctx.globalAlpha = Math.min(1, p.life / p.max * 2); ctx.font = '900 ' + Math.round(p.fs * TS) + 'px Cairo'; ctx.fillStyle = p.col; ctx.fillText(p.glyph, p.x * PX, p.y * PX); }
+  ctx.globalAlpha = 1;
+  for (const c of G.chars) if (c.bubble) drawBubble(c);
+}
+function drawMeter() {
+  const x = document.getElementById('meter').getContext('2d'); x.clearRect(0, 0, 120, 30);
+  const cols = ['#ff6188', '#fc9867', '#ffd866', '#78dce8'];
+  for (let i = 0; i < 4; i++) { const h = Math.round(MUS.bandS[i] * 26); x.fillStyle = cols[i]; x.fillRect(4 + i * 22, 28 - h, 16, h); }
+  x.fillStyle = MUS.kick > 0.5 ? '#fff' : 'rgba(255,97,136,' + (0.15 + MUS.bassN * 0.85).toFixed(2) + ')'; x.fillRect(96, 8, 16, 16);
+}
+let lastHud = '';
+function updHud(force) {
+  if (G.view !== 'stage' || !G.song) return;
+  const sub = SUBJ[G.song.sub] || SUBJ.other, L = G.song.ly.length ? LO(G.song.ly[G.lineIdx] || G.song.ly[0]) : {}, f = SHAPES[L.f] || SHAPES[sub.forms[G.formation % sub.forms.length]];
+  const ft = G.game ? '🎮 لعبة: خمّن الرسمة' : G.dancing ? 'تشكيلة: ' + f.name + (L.f ? '' : ' — نبضة ' + Math.max(1, G.beatInForm) + '/16') : 'الطلاب مستنيين النشيد… 🎧';
+  const mt = !anySource() ? 'مفيش مزيكا' : G.dancing ? 'بيرقصوا 🎶' : 'بيسمعوا…';
+  const k = ft + mt; if (!force && k === lastHud) return; lastHud = k;
+  document.getElementById('formTxt').textContent = ft; document.getElementById('musTxt').textContent = mt;
+}
+
+// ============================== GAME: "what did the kids draw?" ==============================
+let LVL = 'easy'; try { LVL = localStorage.getItem('nashid-lvl') || 'easy'; } catch (e) { }
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function scenesOf(song) {
+  const seen = new Set(), out = [];
+  song.ly.forEach((x, i) => { const L = LO(x); if (L.f && GAMEW[L.f] && !seen.has(L.f)) { seen.add(L.f); out.push({ i, f: L.f, w: GAMEW[L.f][0], e: GAMEW[L.f][1] }); } });
+  return out;
+}
+function startGame() {
+  if (!G.song) return; const sc = scenesOf(G.song);
+  if (sc.length < 3) { toast('النشيد ده لسه مفيهوش تشكيلات كفاية للعبة', 2.4); return; }
+  initAudio(); demoStop(); stopFile();
+  G.game = { sc, order: shuffle(sc.slice()).slice(0, Math.min(5, sc.length)), r: -1, stars: 0, firstTry: true, lock: false };
+  if (REC.on) stopRec(); recp.hidden = true;
+  document.getElementById('lyr').hidden = true; document.getElementById('bar').hidden = true; document.getElementById('gp').hidden = false;
+  document.getElementById('bGame').textContent = '✕ وقّفي اللعبة';
+  buildBG(); startDance(); nextRound();
+}
+function endGame(silent) {
+  if (!G.game) return; G.game = null; stopHint(); buildBG();
+  document.getElementById('lyr').hidden = false; document.getElementById('bar').hidden = false; document.getElementById('gp').hidden = true;
+  document.getElementById('bGame').textContent = '🎮 العبوا';
+  if (!anySource()) endDance(); if (!silent) { G._lineSet = null; setLine(0); }
+}
+function drawStars() { const g = G.game; document.getElementById('gStars').textContent = '⭐'.repeat(g.stars) + '☆'.repeat(g.order.length - g.stars); }
+function nextRound() {
+  const g = G.game; if (!g) return; stopHint(); g.r++; g.firstTry = true; g.lock = false;
+  document.getElementById('gMsg').textContent = '';
+  if (g.r >= g.order.length) return finishGame();
+  const cur = g.order[g.r]; G.lineIdx = cur.i; G.lineStart = G.t;
+  const others = shuffle(g.sc.filter(x => x.f !== cur.f)).slice(0, 2), opts = shuffle([cur].concat(others));
+  document.getElementById('gQ').textContent = 'الطلاب رسموا إيه؟ 🤔 (' + (g.r + 1) + ' من ' + g.order.length + ')';
+  document.getElementById('gOpts').innerHTML = opts.map(o => `<button class="opt" data-f="${o.f}">${LVL === 'easy' ? `<span class="em">${o.e}</span>` : ''}${esc(o.w)}</button>`).join('');
+  drawStars(); updHud(true);
+}
+function finishGame() {
+  const g = G.game, n = g.order.length, st = g.stars;
+  document.getElementById('gQ').textContent = st === n ? 'ممتاز! كل الإجابات صح من أول مرة 🏆' : st >= n - 2 ? 'شاطر جداً! 👏' : 'برافو إنك كمّلت! نلعب تاني؟ 💪';
+  document.getElementById('gOpts').innerHTML = `<button class="opt ok" id="gAgain" style="grid-column:1/-1">🔄 العب تاني</button>`;
+  document.getElementById('gMsg').textContent = '⭐ ' + st + ' من ' + n;
+  drawStars(); cheer(true);
+}
+function cheer(big) {
+  for (const c of G.chars) c.hopQ = big ? 2.6 : 2.1;
+  for (let k = 0; k < (big ? 40 : 18); k++) { const c = pick(G.chars); puff(c.x + 4, c.y, 1, { cols: ['#ffd166', '#4ade80', '#78dce8', '#ff9ab0'], sp: 2, up: 1.6, g: 0.08, life: 1.2 }); }
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, k) => O('triangle', f, null, 0.22, 0.16, k * 0.09));
+}
+document.getElementById('gOpts').addEventListener('click', e => {
+  if (e.target.closest('#gAgain')) { startGame(); return; }
+  const b = e.target.closest('.opt[data-f]'), g = G.game; if (!b || !g || g.lock) return;
+  initAudio();
+  if (b.dataset.f === g.order[g.r].f) {
+    g.lock = true; b.classList.add('ok'); if (g.firstTry) g.stars++; drawStars();
+    document.getElementById('gMsg').textContent = pick(['برافو! 🎉', 'شاطر! 👏', 'صح كده! ⭐', 'هايل! 🌟']);
+    cheer(false); setTimeout(nextRound, 1600);
+  } else {
+    g.firstTry = false; b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); b.disabled = true;
+    document.getElementById('gMsg').textContent = 'حاول تاني 💪 بص على الرسمة كويس';
+    O('square', 220, 170, 0.25, 0.08);
+  }
+});
+// "listen" hint: plays just this scene's line from the anthem (not connected to the dancers)
+let hintEl = null, hintT = null;
+function stopHint() { if (hintEl) { hintEl.pause(); hintEl = null; } clearTimeout(hintT); }
+document.getElementById('gHint').onclick = () => {
+  const g = G.game; if (!g || !G.song.audio || g.r >= g.order.length) return; stopHint();
+  const i = g.order[g.r].i, a = LO(G.song.ly[i]).at, nx = G.song.ly[i + 1] ? LO(G.song.ly[i + 1]).at : a + 4.5;
+  hintEl = new Audio(G.song.audio + '#t=' + Math.max(0, a - 0.15).toFixed(2));
+  hintEl.play().catch(() => { }); hintT = setTimeout(stopHint, (nx - a + 0.2) * 1000);
+};
+document.getElementById('gExit').onclick = () => endGame();
+document.getElementById('bGame').onclick = () => { if (G.game) endGame(); else startGame(); };
+document.querySelectorAll('[data-lvl]').forEach(b => {
+  b.classList.toggle('sel', b.dataset.lvl === LVL);
+  b.onclick = () => { LVL = b.dataset.lvl; try { localStorage.setItem('nashid-lvl', LVL); } catch (e) { } document.querySelectorAll('[data-lvl]').forEach(o => o.classList.toggle('sel', o === b)); if (G.game && G.game.r < G.game.order.length) { G.game.r--; nextRound(); } };
+});
+
+// ============================== TAP A STUDENT (only when there's no music) ==============================
+const FUNNY = ['سيبني أحفظ بقى! 📖', 'هِشّ! الأستاذة جاية 🤫', 'أنا حافظ النشيد كله… تقريباً 😅', 'بتزغزغني ليه؟! 😂', 'استني أخلّص الواجب ✏️', 'هي الفسحة إمتى؟ 🥪',
+  'متصحّينيش، أنا بحلم بالكراسة 😴', 'شغّلي النشيد ونرقص! 🎶', 'أنا الأول على الفصل… في الأكل 🍫', 'نسيت الشنطة في البيت! 🎒😱', 'القلم بتاعي اختفى تاني ✏️🔍', 'خلّيني أركّز… واحد اتنين تلاتة 🔢'];
+function studentAt(e) {
+  const x = e.clientX / PX, y = e.clientY / PX; let best = null, bd = 1e9;
+  for (const c of G.chars) if (x > c.x - 3 && x < c.x + c.w + 3 && y > c.y - 5 && y < c.y + c.h + 3) { const d = Math.hypot(x - c.x - c.w / 2, y - c.y - c.h / 2); if (d < bd) { bd = d; best = c; } }
+  return best;
+}
+cv.addEventListener('pointerdown', e => {
+  if (G.dancing || G.game) return; const c = studentAt(e); if (!c) return;
+  initAudio(); let line; do { line = pick(FUNNY); } while (c.bubble && c.bubble.text === line);
+  for (const o of G.chars) if (o !== c && o.bubble) o.bubble = null;
+  say(c, line, 2.8); c.vy = -3.2; c.onGround = false; c.aiT = 1.5; c.vx = 0; c.facing = sgn(e.clientX / PX - (c.x + c.w / 2)) || 1;
+  O('triangle', 620, 980, 0.12, 0.1); O('sine', 980, 760, 0.1, 0.06, 0.09);
+});
+cv.addEventListener('pointermove', e => { cv.style.cursor = !G.dancing && !G.game && studentAt(e) ? 'pointer' : ''; });
+
+// ============================== KARAOKE: words light up as they are sung ==============================
+function updKaraoke() {
+  const ws = document.querySelectorAll('#lyCur .w'); if (!ws.length) return;
+  let n = 0, cur = -1;
+  if (syncOn() && G.lineIdx >= 0) {
+    const ly = G.song.ly, a = LO(ly[G.lineIdx]).at, nx = ly[G.lineIdx + 1] ? LO(ly[G.lineIdx + 1]).at : a + 4.2;
+    const span = Math.max(0.8, (nx - a) - 0.45), f = (nowT() - a) / span;
+    if (f >= 0) { n = Math.min(ws.length, Math.floor(f * ws.length) + 1); cur = f < 1 ? n - 1 : -1; }
+  }
+  const key = n * 100 + cur; if (key === G.kWords) return; G.kWords = key;
+  ws.forEach((w, i) => { w.classList.toggle('sung', i < n && i !== cur); w.classList.toggle('now', i === cur); });
+}
+
+// ============================== SING IT IN YOUR OWN VOICE ==============================
+const REC = { on: false, rec: null, stream: null, chunks: [], backing: null, t0: 0, node: null, timer: null };
+let WITH_BACKING = true;
+const recp = document.getElementById('recp'), recStat = document.getElementById('recStat');
+function voiceKey() { return 'voice:' + G.song.id; }
+document.getElementById('bRec').onclick = () => { if (REC.on) { stopRec(); return; } recp.hidden = !recp.hidden; recStat.textContent = ''; recStat.classList.remove('live'); updAudioUI(); };
+document.getElementById('bRecX').onclick = () => { if (REC.on) stopRec(); recp.hidden = true; };
+document.getElementById('bBacking').onclick = e => { WITH_BACKING = !WITH_BACKING; e.currentTarget.classList.toggle('on', WITH_BACKING); };
+document.getElementById('bRecGo').onclick = async () => {
+  if (REC.on) { stopRec(); return; }
+  initAudio(); demoStop(); stopFile();
+  let stream;
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) throw new Error('no');
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  } catch (e) {
+    recStat.classList.remove('live');
+    recStat.textContent = '🙈 الميكروفون مقفول جوه صفحة Claude. سجّلي بالموبايل وارفعي التسجيل من «ارفعي تسجيل جاهز».';
+    return;
+  }
+  REC.stream = stream; REC.chunks = []; REC.rec = new MediaRecorder(stream);
+  REC.rec.ondataavailable = e => { if (e.data && e.data.size) REC.chunks.push(e.data); };
+  REC.rec.onstop = () => { const b = new Blob(REC.chunks, { type: REC.rec.mimeType || 'audio/webm' }); if (b.size > 2000) keepVoice(b); };
+  REC.node = AU.ctx.createMediaStreamSource(stream); REC.node.connect(AU.analyser); // students dance to the child's voice (not played back, so no echo)
+  REC.backing = null;
+  if (WITH_BACKING && songAudio()) { REC.backing = new Audio(G.song.audio); REC.backing.volume = 0.35; REC.backing.addEventListener('ended', () => setTimeout(stopRec, 600)); REC.backing.play().catch(() => { }); }
+  REC.t0 = performance.now(); REC.on = true; REC.rec.start();
+  G.lineIdx = -1; G._lineSet = null; setLine(0);
+  const maxLen = timedSong() ? LO(G.song.ly[G.song.ly.length - 1]).at + 6 : 60;
+  clearInterval(REC.timer); REC.timer = setInterval(() => {
+    const t = (performance.now() - REC.t0) / 1000; recStat.textContent = 'بيسجّل… ' + Math.floor(t) + ' ث — غنّي مع الكلمات الملوّنة 🎶';
+    if (!REC.backing && t > maxLen) stopRec();
+  }, 250);
+  recp.classList.add('rec'); recStat.classList.add('live'); document.getElementById('bRecGo').textContent = '⏹ وقّفي التسجيل'; updAudioUI();
+};
+function stopRec() {
+  if (!REC.on) return; REC.on = false; clearInterval(REC.timer);
+  try { REC.rec.stop(); } catch (e) { }
+  if (REC.stream) REC.stream.getTracks().forEach(t => t.stop());
+  try { REC.node.disconnect(); } catch (e) { }
+  if (REC.backing) { REC.backing.pause(); REC.backing = null; }
+  recp.classList.remove('rec'); recStat.classList.remove('live'); recStat.textContent = 'خلصنا! بنحفظ صوتك… 💾';
+  document.getElementById('bRecGo').textContent = '🔴 سجّلي تاني'; updAudioUI();
+}
+function keepVoice(blob) {
+  const k = voiceKey();
+  saveAudio(k, blob).then(() => { AUDIO_IDS.add(k); updAudioUI(); recStat.textContent = 'اتحفظ صوتك ✅ دوسي «🎧 اسمع صوتي» عشان الطلاب يغنّوا بيه'; renderLib(); });
+  G.myVoice = { id: G.song.id, blob };
+}
+document.getElementById('vfile').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f || !G.song) return;
+  keepVoice(f); recStat.classList.remove('live'); recStat.textContent = 'اتحفظ التسجيل ✅ دوسي «🎧 اسمع صوتي»';
+});
+document.getElementById('bVoiceDel').onclick = e => {
+  const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '⚠️ متأكدة؟ دوسي تاني'; setTimeout(() => { delete b.dataset.sure; b.textContent = '🗑️ امسحي تسجيلي'; }, 2500); return; }
+  delete b.dataset.sure; b.textContent = '🗑️ امسحي تسجيلي';
+  if (AUD.voice) stopFile(); delAudio(voiceKey()).then(() => { updAudioUI(); renderLib(); }); G.myVoice = null; recStat.textContent = 'اتمسح التسجيل 🗑️';
+};
+document.getElementById('bMine').onclick = () => {
+  initAudio(); if (REC.on) stopRec();
+  if (AUD.voice && AUD.el) { if (AUD.el.paused) { AUD.el.play(); if (AUD.backing) AUD.backing.play(); } else { AUD.el.pause(); if (AUD.backing) AUD.backing.pause(); } updAudioUI(); return; }
+  const go = blob => {
+    if (!blob) { toast('مش لاقيين التسجيل… سجّلي تاني 🎤', 2.4); return; }
+    G.lineIdx = -1; G._lineSet = null; playBlob(blob, 'صوتك 🎤', null, timedSong()); AUD.voice = true; setLine(0);
+    if (WITH_BACKING && songAudio()) { AUD.backing = new Audio(G.song.audio); AUD.backing.volume = 0.3; AUD.backing.play().catch(() => { }); }
+    updAudioUI();
+  };
+  if (G.myVoice && G.myVoice.id === G.song.id) go(G.myVoice.blob); else loadAudio(voiceKey()).then(go);
+};
+
+// ============================== LAYOUT & LOOP ==============================
+function layout() {
+  DPR = Math.min(2, window.devicePixelRatio || 1); SW = Math.max(320, innerWidth); SH = Math.max(320, innerHeight);
+  cv.width = Math.round(SW * DPR); cv.height = Math.round(SH * DPR);
+  PX = Math.max(3, Math.round(SH / 300)); TS = clamp(0.75 + PX * 0.09, 1, 1.5);
+  W = Math.floor(SW / PX); H = Math.floor(SH / PX); GROUND = Math.floor((SH - 100) / PX);
+  buildBG();
+}
+function relayout() {
+  const oW = W, oG = GROUND; layout();
+  for (const c of G.chars) { c.x = clamp(c.x * W / oW, 0, W - c.w); c.y = Math.min(c.y + GROUND - oG, GROUND - c.h); c.bx = c.x; c.by = c.y; c.targetX = clamp(c.targetX * W / oW, 8, W - 8); }
+}
+window.addEventListener('resize', () => { clearTimeout(relayout._t); relayout._t = setTimeout(relayout, 120); });
+function update() {
+  G.t += DT; G.frame++;
+  updMusic(); updSync(); for (const c of G.chars) updChar(c); updDance(); updParts();
+  G.shake *= 0.86; if (G.shake < 0.2) G.shake = 0;
+}
+layout(); initChars(); renderLib(); showView();
+if (document.fonts && document.fonts.load) document.fonts.load('700 13px Cairo').catch(() => { });
+let last = performance.now(), acc = 0;
+function loop(now) {
+  requestAnimationFrame(loop);
+  let dt = (now - last) / 1000; last = now; if (dt > 0.1) dt = 0.1; acc += dt;
+  let n = 0; while (acc >= DT && n < 4) { update(); acc -= DT; n++; } if (n === 4) acc = 0;
+  render(); if (G.view === 'stage') { updHud(); drawMeter(); updKaraoke(); }
+}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
