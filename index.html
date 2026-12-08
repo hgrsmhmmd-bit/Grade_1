@@ -86,11 +86,17 @@ button,input,select,textarea{font-family:inherit;font-size:16px;color:var(--txt)
 #meter{width:120px;height:30px;background:#0a0b10;border-radius:6px;border:1px solid #000}
 #musTxt{font-size:13.5px;font-weight:700;color:var(--mut);min-width:110px}
 #file{position:absolute;width:1px;height:1px;opacity:0}
-@media(max-width:600px){#lyr{top:136px}#top h2{font-size:17px}#formTxt{display:none}#top .logo{width:34px;height:34px}#musTxt{display:none}}
+@media(max-width:600px){#top{flex-wrap:nowrap;gap:6px;padding:6px 8px;left:8px;right:8px;top:8px}#top .sj,#formTxt,.lbl,#musTxt,#meter{display:none}
+#top h2{font-size:16px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#top .btn{min-height:38px;padding:4px 10px;font-size:13px}#top .logo{width:32px;height:32px}
+#lyr{padding:8px 10px}.lrow .btn{min-height:36px;padding:2px 12px;font-size:16px}
+#bar{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;gap:6px;padding:6px;bottom:8px;max-width:calc(100vw - 16px)}#bar .btn{min-height:40px;padding:4px 10px;font-size:13px;flex:none}}
+@media(max-height:500px){#top{top:6px;padding:4px 8px}#top .btn{min-height:34px;padding:2px 10px;font-size:13px}#top .logo{width:30px;height:30px}
+#lyr{padding:4px 12px 6px}#lyCur{font-size:20px;line-height:1.5}#lyNext{display:none}.lrow{margin-top:2px}.lrow .btn{min-height:30px;padding:0 10px}
+#bar{bottom:6px;padding:4px}#bar .btn{min-height:36px;padding:2px 10px;font-size:13px}#meter{height:24px}}
 </style>
 <div id="stage" hidden>
   <header id="top" class="panel">
-    <button class="btn" id="bBack">→ المكتبة</button>
+    <button class="btn" id="bBack">→<span class="lbl"> المكتبة</span></button>
     <span class="sj" id="sj"></span>
     <h2 id="sTitle"></h2>
     <span id="formTxt"></span>
@@ -112,7 +118,9 @@ button,input,select,textarea{font-family:inherit;font-size:16px;color:var(--txt)
   @keyframes nope{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
   #gMsg{min-height:1.5em;font-weight:900;font-size:18px;margin-top:6px}
   .grow{display:flex;justify-content:center;gap:8px;margin-top:8px;flex-wrap:wrap}
-  @media(max-width:600px){#gp{top:136px;padding:8px 10px}#gOpts{gap:6px}.opt{min-height:56px;font-size:17px;padding:4px}.opt .em{font-size:22px}#gp .q{font-size:18px}#gStars{font-size:16px}}
+  @media(max-height:500px) and (min-width:601px){#gp{left:auto;right:8px;transform:none;width:min(46vw,460px);padding:8px 10px}#gp .meta{margin-bottom:2px}.lvl .btn{min-height:30px;font-size:12.5px;padding:0 8px}
+  #gp .q{font-size:16px}#gOpts{grid-template-columns:1fr;gap:6px;margin-top:6px}.opt{min-height:40px;font-size:18px;padding:2px 8px}.opt .em{display:inline;font-size:18px;margin-inline-end:8px}#gMsg{min-height:0;font-size:15px;margin-top:4px}#gStars{font-size:16px}}
+  @media(max-width:600px){#gp{padding:8px 10px}#gOpts{gap:6px}.opt{min-height:56px;font-size:17px;padding:4px}.opt .em{font-size:22px}#gp .q{font-size:18px}#gStars{font-size:16px}}
   </style>
   <div id="gp" class="panel" hidden>
     <div class="meta"><div class="lvl"><button class="btn sel" data-lvl="easy">🙂 بصورة</button><button class="btn" data-lvl="hard">🤓 كلمة بس</button></div><span id="gStars"></span><div class="lvl"><button class="btn" id="gHint">🔊 اسمع السطر</button><button class="btn" id="gExit">✕ خروج</button></div></div>
@@ -124,10 +132,10 @@ button,input,select,textarea{font-family:inherit;font-size:16px;color:var(--txt)
     <div id="lyCur"></div>
     <div id="lyNext"></div>
     <div class="lrow">
-      <button class="btn" id="bPrev">‹ السطر اللي فات</button>
+      <button class="btn" id="bPrev" aria-label="السطر اللي فات">‹<span class="lbl"> السطر اللي فات</span></button>
       <span id="lyPos"></span>
-      <button class="btn" id="bNext">السطر الجاي ›</button>
-      <button class="btn on" id="bAuto">⏱️ تلقائي مع الإيقاع</button>
+      <button class="btn" id="bNext" aria-label="السطر الجاي"><span class="lbl">السطر الجاي </span>›</button>
+      <button class="btn on" id="bAuto" aria-label="تلقائي مع الإيقاع">⏱️<span class="lbl"> تلقائي مع الإيقاع</span></button>
     </div>
   </div>
   <div id="bar" class="panel">
@@ -416,9 +424,22 @@ function samplePaths(paths, n) {
   return out;
 }
 function shapeBox() {
-  const topY = (G.game ? (innerWidth < 600 ? 440 : 330) : (innerWidth < 600 ? 268 : 215)) / PX;
-  const S = Math.max(14, Math.min(W * 0.27, (GROUND - topY - 8) / 2.15));
-  return { S, cx: W / 2, cy: GROUND - 7 - S };
+  const topY = (G.safeTop || 215) / PX, aw = Math.min(W, (G.safeRight || SW) / PX);
+  const wide = innerWidth >= 600, S = Math.max(10, Math.min(wide ? aw * 0.3 : (aw - 8) / 2.35, wide ? W * 0.27 : 1e9, (aw - 6) / 2.35, (GROUND - topY - 6) / 2.15));
+  return { S, cx: aw / 2, cy: GROUND - 6 - S };
+}
+// put the lyrics / game panel right under the top bar, and measure where free space starts
+function placePanels() {
+  const top = document.getElementById('top'); if (G.view !== 'stage' || !top) return;
+  const tb = top.getBoundingClientRect().bottom + 8;
+  for (const id of ['lyr', 'gp']) document.getElementById(id).style.top = Math.round(tb) + 'px';
+  let b = tb, right = SW;
+  for (const id of ['lyr', 'gp']) {
+    const e = document.getElementById(id); if (e.hidden) continue; const r = e.getBoundingClientRect();
+    if (r.left > SW * 0.45) right = Math.min(right, r.left - 6); else b = Math.max(b, r.bottom); // a side panel narrows the stage, a centred one pushes it down
+  }
+  const st = Math.round(b + 6), sr = Math.round(right);
+  if (Math.abs(st - (G.safeTop || 0)) > 3 || Math.abs(sr - (G.safeRight || 0)) > 3) { G.safeTop = st; G.safeRight = sr; clearTimeout(placePanels._t); placePanels._t = setTimeout(buildBG, 60); }
 }
 function shapeFrame() {
   const sub = SUBJ[G.song.sub] || SUBJ.other;
@@ -646,6 +667,7 @@ function showView() {
     document.getElementById('lib').hidden = false; document.getElementById('stage').hidden = true; renderLib();
   }
   if (THEME(s) !== G.theme) { G.theme = THEME(s); buildBG(); }
+  G.safeTop = 0; G.safeRight = 0; setTimeout(placePanels, 0);
   updHud(true); updAudioUI();
 }
 function go(hash) { if (location.hash === hash || (!location.hash && hash === '#lib')) showView(); else location.hash = hash; }
@@ -914,10 +936,10 @@ function startGame() {
   if (REC.on) stopRec(); recp.hidden = true;
   document.getElementById('lyr').hidden = true; document.getElementById('bar').hidden = true; document.getElementById('gp').hidden = false;
   document.getElementById('bGame').textContent = '✕ وقّفي اللعبة';
-  buildBG(); startDance(); nextRound();
+  startDance(); nextRound(); G.safeTop = 0; placePanels();
 }
 function endGame(silent) {
-  if (!G.game) return; G.game = null; stopHint(); buildBG();
+  if (!G.game) return; G.game = null; stopHint(); G.safeTop = 0; setTimeout(placePanels, 0);
   document.getElementById('lyr').hidden = false; document.getElementById('bar').hidden = false; document.getElementById('gp').hidden = true;
   document.getElementById('bGame').textContent = '🎮 العبوا';
   if (!anySource()) endDance(); if (!silent) { G._lineSet = null; setLine(0); }
@@ -1080,11 +1102,11 @@ function layout() {
   DPR = Math.min(2, window.devicePixelRatio || 1); SW = Math.max(320, innerWidth); SH = Math.max(320, innerHeight);
   cv.width = Math.round(SW * DPR); cv.height = Math.round(SH * DPR);
   PX = Math.max(3, Math.round(SH / 300)); TS = clamp(0.75 + PX * 0.09, 1, 1.5);
-  W = Math.floor(SW / PX); H = Math.floor(SH / PX); GROUND = Math.floor((SH - 100) / PX);
+  W = Math.floor(SW / PX); H = Math.floor(SH / PX); GROUND = Math.floor((SH - (SH < 500 ? 58 : innerWidth < 600 ? 76 : 100)) / PX);
   buildBG();
 }
 function relayout() {
-  const oW = W, oG = GROUND; layout();
+  const oW = W, oG = GROUND; layout(); G.safeTop = 0; G.safeRight = 0; placePanels();
   for (const c of G.chars) { c.x = clamp(c.x * W / oW, 0, W - c.w); c.y = Math.min(c.y + GROUND - oG, GROUND - c.h); c.bx = c.x; c.by = c.y; c.targetX = clamp(c.targetX * W / oW, 8, W - 8); }
 }
 window.addEventListener('resize', () => { clearTimeout(relayout._t); relayout._t = setTimeout(relayout, 120); });
@@ -1100,7 +1122,7 @@ function loop(now) {
   requestAnimationFrame(loop);
   let dt = (now - last) / 1000; last = now; if (dt > 0.1) dt = 0.1; acc += dt;
   let n = 0; while (acc >= DT && n < 4) { update(); acc -= DT; n++; } if (n === 4) acc = 0;
-  render(); if (G.view === 'stage') { updHud(); drawMeter(); updKaraoke(); }
+  render(); if (G.view === 'stage') { updHud(); drawMeter(); updKaraoke(); if (G.frame % 15 === 0) placePanels(); }
 }
 requestAnimationFrame(loop);
 }
